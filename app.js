@@ -542,6 +542,11 @@ async function renderRoute() {
     await renderGiftRoute(route.parts[1], seq);
     return;
   }
+  if (['events', 'how', 'story', 'faq', 'final'].includes(section)) {
+    renderHome();
+    setTimeout(() => scrollToSection(section), 90);
+    return;
+  }
   renderErrorPage(404, 'Страница не найдена', 'По этому адресу в архиве бюро пусто. Возможно, ссылка потеряла пару символов.', [
     { label: 'На главную', href: '#/', primary: true },
   ]);
