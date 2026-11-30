@@ -557,7 +557,8 @@ async function handle(req) {
     if (!recipient) throw new ApiError(409, 'Получатель не назначен. Обратитесь к администратору.');
     if (!participant.revealedAt) {
       participant.revealedAt = new Date().toISOString();
-      await saveDb(db);
+      // Не заставляем пользователя ждать коммит в GitHub: показываем конверт сразу.
+      saveDb(db).catch((error) => console.error('Failed to persist reveal', error));
     }
     return json({ recipient: { name: recipient.name, wishlist: recipient.wishlist } });
   }
