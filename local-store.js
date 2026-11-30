@@ -378,8 +378,7 @@ export async function localApi(path, { method = 'GET', body } = {}) {
     };
     demoPeople.forEach(([name, wishlist], index) => room.participants.push(makeParticipant(name, wishlist, index === 0)));
     drawRoom(room);
-    db.rooms[room.id] = room;
-    saveDb(db);
+    // Demo не сохраняется в локальный архив: это только предпросмотр механики.
     const token = room.participants[0].token;
     return json({ demo: true, token, room: publicRoom(room) });
   }

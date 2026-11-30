@@ -3,8 +3,12 @@
    ========================================================= */
 
 import { localApi } from './local-store.js';
+import { isAdminAuthenticated, loginAdmin, logoutAdmin } from './admin-auth.js';
 
+const loginView = document.getElementById('loginView');
 const panelView = document.getElementById('panelView');
+const logoutBtn = document.getElementById('logoutBtn');
+const loginForm = document.getElementById('adminPageLoginForm');
 const refreshBtn = document.getElementById('refreshBtn');
 const searchInput = document.getElementById('searchInput');
 const stateFilter = document.getElementById('stateFilter');
@@ -57,6 +61,42 @@ function toast(message) {
   toastEl.textContent = message;
   toastEl.classList.add('is-visible');
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3400);
+}
+
+function setLoading(button, loading) {
+  if (!button) return;
+  button.classList.toggle('is-loading', loading);
+  button.disabled = loading;
+  button.setAttribute('aria-busy', String(loading));
+}
+
+function formError(form, message) {
+  const error = form.querySelector('.form-error');
+  if (!error) return;
+  error.textContent = message;
+  error.classList.add('is-visible');
+}
+
+function clearFormError(form) {
+  const error = form?.querySelector('.form-error');
+  if (!error) return;
+  error.textContent = '';
+  error.classList.remove('is-visible');
+}
+
+function showLogin() {
+  loginView.hidden = false;
+  panelView.hidden = true;
+  logoutBtn.hidden = true;
+  document.title = 'Вход в архив — Бюро тайных дел';
+  setTimeout(() => document.getElementById('adminPageLogin')?.focus(), 120);
+}
+
+function showPanel() {
+  loginView.hidden = true;
+  panelView.hidden = false;
+  logoutBtn.hidden = false;
+  document.title = 'Локальный архив — Бюро тайных дел';
 }
 
 async function api(path, { method = 'GET', body } = {}) {
@@ -288,4 +328,46 @@ document.querySelectorAll('[data-go-create]').forEach((button) => {
   });
 });
 
-loadRooms();
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearFormError(loginForm);
+  const data = new FormData(loginForm);
+  const login = String(data.get('login') || '').trim();
+  const password = String(data.get('password') || '');
+  if (!login || !password) {
+    formError(loginForm, 'Введите логин и пароль.');
+    return;
+  }
+  const button = loginForm.querySelector('.paper__submit');
+  setLoading(button, true);
+  try {
+    const ok = await loginAdmin(login, password);
+    if (!ok) {
+      formError(loginForm, 'Неверный логин или пароль администратора.');
+      setLoading(button, false);
+      return;
+    }
+    loginForm.reset();
+    showPanel();
+    await loadRooms();
+    toast('Доступ разрешён. Локальный архив открыт.');
+  } catch {
+    formError(loginForm, 'Не удалось проверить пароль. Попробуйте ещё раз.');
+    setLoading(button, false);
+  }
+});
+
+logoutBtn.addEventListener('click', () => {
+  logoutAdmin();
+  showLogin();
+  state.rooms = [];
+  roomList.innerHTML = '';
+  toast('Вы вышли из архива.');
+});
+
+if (isAdminAuthenticated()) {
+  showPanel();
+  loadRooms();
+} else {
+  showLogin();
+}

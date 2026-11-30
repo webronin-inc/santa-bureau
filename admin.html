@@ -29,12 +29,54 @@
       <div class="admin-header__actions">
         <span class="admin-chip">Архив браузера</span>
         <a class="admin-link" href="./">На сайт</a>
+        <button class="admin-logout" id="logoutBtn" type="button" hidden>Выйти</button>
       </div>
     </div>
   </header>
 
   <main class="admin-main">
-    <section class="admin-panel" id="panelView">
+    <section class="admin-login" id="loginView">
+      <div class="container admin-login__grid">
+        <div class="admin-login__intro">
+          <div class="eyebrow"><span class="eyebrow__dot"></span> Служебный доступ · 2027</div>
+          <h1>Вход<br><em>в архив</em></h1>
+          <p>Локальный архив организатора. Создание дел и управление ими доступно только администратору.</p>
+          <div class="admin-login__seal">
+            <span class="seal" aria-hidden="true">S<small>2027</small></span>
+            <p>Совершенно секретно.<br><span>Даже для Санты.</span></p>
+          </div>
+        </div>
+
+        <div class="paper admin-login__paper">
+          <div class="paper__holes" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="paper__top">
+            <span>Форма доступа № 01</span>
+            <span class="paper__stamp">Только персонал</span>
+          </div>
+          <h2>Служебный вход</h2>
+          <p class="admin-login__lead">Введите данные администратора. Архив и создание дел откроются после проверки пароля.</p>
+
+          <form class="paper__form" id="adminPageLoginForm" novalidate autocomplete="on">
+            <div class="field">
+              <label for="adminPageLogin">Логин</label>
+              <input id="adminPageLogin" name="login" type="text" autocomplete="username" placeholder="admin" required>
+            </div>
+            <div class="field">
+              <label for="adminPagePassword">Пароль</label>
+              <input id="adminPagePassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
+            </div>
+            <p class="form-error" role="alert"></p>
+            <button class="paper__submit" type="submit">
+              <span>Войти в архив</span>
+              <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true"><path d="M2 8h13M10 3l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="paper__foot"><span class="admin-lock">◈</span> Доступ действует 12 часов в этой вкладке.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="panelView" hidden>
       <div class="container">
         <div class="admin-titlebar">
           <div>

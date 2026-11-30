@@ -6,7 +6,7 @@
   "description": "Тайный Санта — статический сайт для GitHub Pages",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "check": "node --check app.js && node --check admin.js && node --check local-store.js",
+    "check": "node --check app.js && node --check admin.js && node --check local-store.js && node --check admin-auth.js",
     "test": "node scripts/test-static.mjs"
   },
   "engines": {

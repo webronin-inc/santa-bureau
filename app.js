@@ -4,6 +4,7 @@
    ========================================================= */
 
 import { localApi } from './local-store.js';
+import { isAdminAuthenticated, loginAdmin } from './admin-auth.js';
 
 const app = document.getElementById('app');
 const header = document.getElementById('header');
@@ -33,6 +34,7 @@ const state = {
   drawMode: false,
   removeTarget: null,
   lastDrawData: null,
+  adminAfterLogin: 'create',
 };
 
 const icons = {
@@ -547,6 +549,10 @@ function goHome() {
 }
 
 function goToSection(id) {
+  if (id === 'create' && !isAdminAuthenticated()) {
+    openAdminLogin('create');
+    return;
+  }
   const route = parseRoute();
   if (route.parts.length) {
     pendingScroll = id;
@@ -808,6 +814,12 @@ function renderHome() {
           </div>
           <h3>Дело о тайном подарке</h3>
 
+          <div class="admin-form-lock" id="adminFormLock" hidden>
+            <span class="admin-form-lock__eyebrow">Служебный доступ</span>
+            <p>Создавать новые дела может только администратор. Это защищает праздник от спама и случайных ошибок.</p>
+            <button class="btn btn--dark btn--small" type="button" data-admin-login>Войти в админ-панель</button>
+          </div>
+
           <form class="paper__form" id="createForm" novalidate autocomplete="off">
             <div class="field">
               <label for="caseTitle">Название дела <em>обязательно</em></label>
@@ -920,6 +932,7 @@ function initHome() {
     sync();
   }
 
+  applyAdminGateUI();
   initReveals();
   initTilt();
 
@@ -1044,6 +1057,44 @@ function openMyCases(activeTab = 'org') {
       <button class="btn btn--ghost" type="button" data-close-modal>Закрыть</button>
     </div>
   `);
+}
+
+function applyAdminGateUI() {
+  const locked = !isAdminAuthenticated();
+  const lock = document.getElementById('adminFormLock');
+  const form = document.getElementById('createForm');
+  if (lock) lock.hidden = !locked;
+  if (form) {
+    form.classList.toggle('is-admin-locked', locked);
+    form.querySelectorAll('input, textarea, button').forEach((element) => {
+      element.disabled = locked;
+    });
+  }
+}
+
+function openAdminLogin(after = 'create') {
+  state.adminAfterLogin = after;
+  openModal(`
+    <span class="modal__eyebrow">Служебный доступ</span>
+    <h2 class="modal__title">Вход в <em>админ-панель</em></h2>
+    <p class="modal__text">Создание дел доступно только администратору. Введите служебные данные, чтобы продолжить.</p>
+    <form class="modal__form" id="adminLoginForm" novalidate autocomplete="off">
+      <div class="field field--dark">
+        <label for="appAdminLogin">Логин</label>
+        <input id="appAdminLogin" name="login" type="text" autocomplete="username" placeholder="admin" required>
+      </div>
+      <div class="field field--dark">
+        <label for="appAdminPassword">Пароль</label>
+        <input id="appAdminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="modal__actions">
+        <button class="btn btn--gold" type="submit">Войти ${icons.arrow}</button>
+        <button class="btn btn--ghost" type="button" data-close-modal>Отмена</button>
+      </div>
+    </form>
+    <p class="modal__note">Доступ действует 12 часов в этой вкладке. Пароль не хранится в открытом виде.</p>
+  `, { className: 'modal--admin' });
 }
 
 function openWishModal(participant) {
@@ -1896,6 +1947,10 @@ function renderAssignment(recipient) {
    ========================================================= */
 
 async function handleCreateSubmit(form) {
+  if (!isAdminAuthenticated()) {
+    openAdminLogin('create');
+    return;
+  }
   clearFormError(form);
   const fd = new FormData(form);
   const payload = {
@@ -1977,6 +2032,44 @@ async function handleJoinSubmit(form) {
   }
 }
 
+async function handleAdminLoginSubmit(form) {
+  clearFormError(form);
+  const data = new FormData(form);
+  const login = String(data.get('login') || '').trim();
+  const password = String(data.get('password') || '');
+  if (!login || !password) {
+    formError(form, 'Введите логин и пароль.');
+    return;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  setLoading(button, true);
+  try {
+    const ok = await loginAdmin(login, password);
+    if (!ok) {
+      formError(form, 'Неверный логин или пароль администратора.');
+      setLoading(button, false);
+      return;
+    }
+    const after = state.adminAfterLogin;
+    closeModal();
+    applyAdminGateUI();
+    toast('Доступ администратора подтверждён.');
+    if (after === 'admin') {
+      window.location.href = 'admin.html';
+      return;
+    }
+    if (parseRoute().parts.length) {
+      pendingScroll = 'create';
+      location.hash = '#/';
+    } else {
+      setTimeout(() => scrollToSection('create'), 80);
+    }
+  } catch {
+    formError(form, 'Не удалось проверить пароль. Попробуйте ещё раз.');
+    setLoading(button, false);
+  }
+}
+
 async function handleAdminKeySubmit(form) {
   clearFormError(form);
   const id = form.dataset.roomId;
@@ -2030,6 +2123,9 @@ function handleSubmit(event) {
   } else if (form.id === 'joinForm') {
     event.preventDefault();
     handleJoinSubmit(form);
+  } else if (form.id === 'adminLoginForm') {
+    event.preventDefault();
+    handleAdminLoginSubmit(form);
   } else if (form.id === 'adminKeyForm') {
     event.preventDefault();
     handleAdminKeySubmit(form);
@@ -2095,6 +2191,25 @@ function handleGlobalClick(event) {
   if (myTab) {
     event.preventDefault();
     openMyCases(myTab.getAttribute('data-my-tab') || 'org');
+    return;
+  }
+
+  const openAdmin = event.target.closest('[data-open-admin]');
+  if (openAdmin) {
+    event.preventDefault();
+    closeMobileMenu();
+    if (isAdminAuthenticated()) {
+      window.location.href = 'admin.html';
+    } else {
+      openAdminLogin('admin');
+    }
+    return;
+  }
+
+  const adminLogin = event.target.closest('[data-admin-login]');
+  if (adminLogin) {
+    event.preventDefault();
+    openAdminLogin('create');
     return;
   }
 
