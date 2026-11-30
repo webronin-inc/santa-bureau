@@ -870,8 +870,14 @@
     #f2e7d2;
   color: #2a2118;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  transform: translateY(20px);
-  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+
+.account-envelope.is-opening .envelope__letter,
+.account-envelope.is-open .envelope__letter {
+  opacity: 1;
 }
 
 .envelope__letter-label {
@@ -949,8 +955,8 @@
   height: 101px;
   border: 1px solid rgba(215, 181, 120, 0.28);
   background:
-    linear-gradient(165deg, rgba(141, 35, 52, 0.45), transparent 55%),
-    linear-gradient(15deg, #25262e, #15161c);
+    linear-gradient(165deg, rgba(255, 255, 255, 0.13), transparent 42%),
+    linear-gradient(160deg, #8d2334, #4a1721 75%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top;
   transform: rotateX(0deg);
