@@ -326,7 +326,9 @@ async function handle(req) {
   const method = req.method;
   const db = await loadDb();
 
-  if (route === '/health' && method === 'GET') return json({ ok: true });
+  if (route === '/health' && method === 'GET') {
+    return json({ ok: true, adminConfigured: Boolean(ADMIN_PASSWORD) });
+  }
 
   if (route === '/auth/register' && method === 'POST') {
     const body = await readBody(req);
@@ -366,6 +368,21 @@ async function handle(req) {
       .map((event) => myEvent(event, user.id))
       .filter(Boolean);
     return json({ user: publicUser(user), events });
+  }
+
+  if (route === '/me' && method === 'DELETE') {
+    const user = requireUser(req, db);
+    const drawnEvents = Object.values(db.events)
+      .filter((event) => event.state === 'drawn' && event.participants.some((p) => p.userId === user.id));
+    if (drawnEvents.length) {
+      throw new ApiError(409, 'Нельзя удалить аккаунт после жеребьёвки: вы участвуете в закрытом событии.');
+    }
+    for (const event of Object.values(db.events)) {
+      event.participants = event.participants.filter((p) => p.userId !== user.id);
+    }
+    delete db.users[user.loginKey];
+    await saveDb(db);
+    return json({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
   }
 
   if (route === '/me/password' && method === 'POST') {
@@ -577,9 +594,14 @@ export default async function handler(req) {
   try {
     return await handle(req);
   } catch (error) {
-    const status = error instanceof ApiError ? error.status : 500;
+    const status = error instanceof ApiError
+      ? error.status
+      : (Number.isInteger(error?.status) ? error.status : 500);
     if (status >= 500) console.error(error);
-    return json({ error: status >= 500 ? 'Внутренняя ошибка сервера.' : error.message }, status);
+    const message = status === 503
+      ? error.message
+      : (status >= 500 ? 'Внутренняя ошибка сервера.' : error.message);
+    return json({ error: message }, status);
   }
 }
 
