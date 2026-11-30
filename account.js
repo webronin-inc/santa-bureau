@@ -90,7 +90,7 @@ function startAutoRefresh() {
   autoRefreshTimer = setInterval(async () => {
     if (document.hidden) return;
     if (document.activeElement?.matches('textarea, input, select')) return;
-    if (root.querySelector('[data-reveal]:disabled, [data-save-wish]:disabled, [data-leave]:disabled')) return;
+    if (root.querySelector('[data-open-envelope]:disabled, [data-save-wish]:disabled, [data-leave]:disabled')) return;
     try {
       const data = await api('/api/me', { attempts: 4 });
       const next = JSON.stringify(data);
@@ -265,7 +265,7 @@ function renderEventCard(event) {
               <span class="account-envelope__label">Конверт запечатан</span>
               <strong>Имя получателя внутри</strong>
               <p>Вскрывайте, когда будете готовы узнать, кому дарить подарок.</p>
-              <button class="btn btn--dark btn--small" type="button" data-reveal="${event.id}">Вскрыть конверт</button>
+              <button class="btn btn--dark btn--small" type="button" data-open-envelope="${event.id}">Вскрыть конверт</button>
             ` : event.state === 'drawn' ? `
               <span class="account-envelope__label">Жеребьёвка проведена</span>
               <strong>Конверт не сформирован</strong>
@@ -367,9 +367,9 @@ function renderCabinet(data) {
     toast('Вы вышли из кабинета.');
   });
 
-  root.querySelectorAll('[data-reveal]').forEach((button) => {
+  root.querySelectorAll('[data-open-envelope]').forEach((button) => {
     button.addEventListener('click', async () => {
-      const eventId = button.getAttribute('data-reveal');
+      const eventId = button.getAttribute('data-open-envelope');
       button.disabled = true;
       button.textContent = 'Вскрываем…';
       try {

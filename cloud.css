@@ -620,7 +620,16 @@
 .account-envelope__body .btn {
   margin-top: 10px;
   min-height: 35px;
+  border-color: rgba(215, 181, 120, 0.45);
+  background: rgba(215, 181, 120, 0.09);
+  color: var(--cream);
   font-size: 8px;
+}
+
+.account-envelope__body .btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
 }
 
 .account-envelope.is-open {
