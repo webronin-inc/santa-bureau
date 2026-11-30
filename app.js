@@ -8,7 +8,7 @@ import { isAdminAuthenticated, loginAdmin } from './admin-auth.js';
 
 // GitHub Pages остаётся только как старая ссылка — рабочая версия живёт на Netlify.
 if (location.hostname.endsWith('.github.io')) {
-  location.replace('https://santa-bureau.netlify.app/');
+  location.replace('https://santa-bureau.layero.app/');
 }
 
 const app = document.getElementById('app');

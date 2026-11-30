@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Тайный Санта — аккаунты, события и личные конверты",
   "scripts": {
-    "start": "node scripts/dev-server.mjs",
-    "check": "node --check app.js && node --check account.js && node --check admin.js && node --check cloud-home.js && node --check netlify/functions/api.mjs",
+    "start": "node server.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "check": "node --check server.mjs && node --check app.js && node --check account.js && node --check admin.js && node --check cloud-home.js && node --check netlify/functions/api.mjs",
     "test": "node scripts/test-cloud.mjs"
   },
   "dependencies": {

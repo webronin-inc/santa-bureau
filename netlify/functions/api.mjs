@@ -15,6 +15,10 @@ const ADMIN_LOGIN = process.env.ADMIN_LOGIN || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'local-development-secret-change-me';
 const LOCAL_DATA = process.env.SANTA_LOCAL_DATA || '';
+const GITHUB_DB_TOKEN = process.env.GITHUB_DB_TOKEN || '';
+const GITHUB_DB_REPO = process.env.GITHUB_DB_REPO || '';
+const GITHUB_DB_PATH = process.env.GITHUB_DB_PATH || 'db.json';
+const GITHUB_DB_BRANCH = process.env.GITHUB_DB_BRANCH || 'main';
 
 const SPECIAL_PEOPLE = [
   { key: 'shmaliy', surname: 'шмалий', names: ['яна'] },
@@ -114,7 +118,7 @@ function getSession(req) {
 }
 
 function cookieHeader(token, maxAge = SESSION_TTL) {
-  const secure = process.env.NETLIFY || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = process.env.NETLIFY || process.env.COOKIE_SECURE === '1' || process.env.NODE_ENV === 'production' ? '; Secure' : '';
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
@@ -133,6 +137,60 @@ async function readBody(req) {
   }
 }
 
+function githubApiUrl() {
+  return `https://api.github.com/repos/${GITHUB_DB_REPO}/contents/${GITHUB_DB_PATH.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+async function githubRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${GITHUB_DB_TOKEN}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'santa-bureau',
+      ...(options.headers || {}),
+    },
+  });
+  return response;
+}
+
+function attachGithubSha(db, sha) {
+  Object.defineProperty(db, '__githubSha', { value: sha, enumerable: false, configurable: true });
+  return db;
+}
+
+async function loadGithubDb() {
+  const response = await githubRequest(`${githubApiUrl()}?ref=${encodeURIComponent(GITHUB_DB_BRANCH)}`);
+  if (response.status === 404) return { users: {}, events: {} };
+  if (!response.ok) throw new ApiError(500, `GitHub storage error: ${response.status}`);
+  const payload = await response.json();
+  const json = Buffer.from(payload.content || '', 'base64').toString('utf8');
+  const db = JSON.parse(json);
+  return attachGithubSha(db, payload.sha);
+}
+
+async function saveGithubDb(db) {
+  const content = Buffer.from(JSON.stringify(db, null, 2)).toString('base64');
+  const body = {
+    message: 'Update Santa Bureau database',
+    content,
+    branch: GITHUB_DB_BRANCH,
+  };
+  if (db.__githubSha) body.sha = db.__githubSha;
+  const response = await githubRequest(githubApiUrl(), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 409) {
+    throw new ApiError(409, 'Данные только что обновились. Повторите действие.');
+  }
+  if (!response.ok) throw new ApiError(500, `GitHub storage error: ${response.status}`);
+  const payload = await response.json();
+  attachGithubSha(db, payload.content?.sha || '');
+}
+
 let blobStore = null;
 async function getBlobStore() {
   if (!blobStore) {
@@ -142,21 +200,34 @@ async function getBlobStore() {
   return blobStore;
 }
 
+function storageMode() {
+  if (LOCAL_DATA) return 'local';
+  if (GITHUB_DB_TOKEN && GITHUB_DB_REPO) return 'github';
+  if (process.env.NETLIFY) return 'blobs';
+  return 'none';
+}
+
 async function loadDb() {
-  if (LOCAL_DATA) {
+  const mode = storageMode();
+  if (mode === 'local') {
     try {
       return JSON.parse(await fs.readFile(path.join(LOCAL_DATA, 'db.json'), 'utf8'));
     } catch {
       return { users: {}, events: {} };
     }
   }
-  const store = await getBlobStore();
-  const data = await store.get(DB_KEY, { type: 'json' });
-  return data || { users: {}, events: {} };
+  if (mode === 'github') return loadGithubDb();
+  if (mode === 'blobs') {
+    const store = await getBlobStore();
+    const data = await store.get(DB_KEY, { type: 'json' });
+    return data || { users: {}, events: {} };
+  }
+  throw new ApiError(503, 'Хранилище не настроено: задайте GITHUB_DB_TOKEN и GITHUB_DB_REPO.');
 }
 
 async function saveDb(db) {
-  if (LOCAL_DATA) {
+  const mode = storageMode();
+  if (mode === 'local') {
     await fs.mkdir(LOCAL_DATA, { recursive: true });
     const target = path.join(LOCAL_DATA, 'db.json');
     const tmp = `${target}.tmp`;
@@ -164,8 +235,16 @@ async function saveDb(db) {
     await fs.rename(tmp, target);
     return;
   }
-  const store = await getBlobStore();
-  await store.setJSON(DB_KEY, db);
+  if (mode === 'github') {
+    await saveGithubDb(db);
+    return;
+  }
+  if (mode === 'blobs') {
+    const store = await getBlobStore();
+    await store.setJSON(DB_KEY, db);
+    return;
+  }
+  throw new ApiError(503, 'Хранилище не настроено: задайте GITHUB_DB_TOKEN и GITHUB_DB_REPO.');
 }
 
 function publicUser(user) {
@@ -324,11 +403,16 @@ async function handle(req) {
   const url = new URL(req.url);
   const route = url.pathname.replace(/^\/api/, '').replace(/\/+$/, '') || '/';
   const method = req.method;
-  const db = await loadDb();
 
   if (route === '/health' && method === 'GET') {
-    return json({ ok: true, adminConfigured: Boolean(ADMIN_PASSWORD) });
+    return json({
+      ok: true,
+      adminConfigured: Boolean(ADMIN_PASSWORD),
+      storage: storageMode(),
+    });
   }
+
+  const db = await loadDb();
 
   if (route === '/auth/register' && method === 'POST') {
     const body = await readBody(req);
