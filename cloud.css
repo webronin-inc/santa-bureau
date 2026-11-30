@@ -844,14 +844,14 @@
   right: 0;
   bottom: 0;
   height: 146px;
-  border: 1px solid rgba(215, 181, 120, 0.4);
+  border: 1px solid rgba(215, 181, 120, 0.55);
   border-radius: 5px;
   background:
-    linear-gradient(135deg, rgba(141, 35, 52, 0.55), transparent 48%),
-    linear-gradient(155deg, #23232b, #14151b 70%);
+    radial-gradient(circle at 50% 0%, rgba(215, 181, 120, 0.16), transparent 44%),
+    linear-gradient(155deg, #4b2028, #21141a 76%);
   box-shadow:
     0 22px 40px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 4px rgba(215, 181, 120, 0.05);
+    inset 0 0 0 4px rgba(215, 181, 120, 0.08);
 }
 
 .envelope__letter {
@@ -940,10 +940,33 @@
   height: 146px;
   border-radius: 0 0 5px 5px;
   background:
-    linear-gradient(160deg, rgba(215, 181, 120, 0.12), transparent 50%),
-    linear-gradient(20deg, #202128, #121319);
+    linear-gradient(160deg, rgba(215, 181, 120, 0.15), transparent 52%),
+    linear-gradient(20deg, #3a1d25, #171116);
   clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
   filter: drop-shadow(0 -4px 9px rgba(0, 0, 0, 0.18));
+}
+
+.envelope__front::before,
+.envelope__front::after {
+  content: '';
+  position: absolute;
+  top: 42%;
+  bottom: 0;
+  z-index: 1;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(215, 181, 120, 0.34), rgba(215, 181, 120, 0.02));
+}
+
+.envelope__front::before {
+  left: 0;
+  transform-origin: top left;
+  transform: rotate(34deg);
+}
+
+.envelope__front::after {
+  right: 0;
+  transform-origin: top right;
+  transform: rotate(-34deg);
 }
 
 .envelope__flap {
@@ -1027,6 +1050,7 @@
 }
 
 .account-envelope.is-opening .envelope__letter {
+  opacity: 0;
   animation: letterPeek 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
