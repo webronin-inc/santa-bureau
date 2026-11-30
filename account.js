@@ -4,6 +4,8 @@ const root = document.getElementById('accountApp');
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 let cabinetData = null;
+let cabinetJson = '';
+let autoRefreshTimer = null;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -76,7 +78,34 @@ async function api(path, { method = 'GET', body, attempts = 3 } = {}) {
   throw lastError;
 }
 
+function stopAutoRefresh() {
+  if (autoRefreshTimer) {
+    clearInterval(autoRefreshTimer);
+    autoRefreshTimer = null;
+  }
+}
+
+function startAutoRefresh() {
+  if (autoRefreshTimer) return;
+  autoRefreshTimer = setInterval(async () => {
+    if (document.hidden) return;
+    if (document.activeElement?.matches('textarea, input, select')) return;
+    if (root.querySelector('[data-reveal]:disabled, [data-save-wish]:disabled, [data-leave]:disabled')) return;
+    try {
+      const data = await api('/api/me', { attempts: 4 });
+      const next = JSON.stringify(data);
+      if (next !== cabinetJson) {
+        cabinetJson = next;
+        renderCabinet(data);
+      }
+    } catch {
+      // Сеть/сон Layero: не трогаем уже открытый кабинет.
+    }
+  }, 12000);
+}
+
 function renderAuth(active = 'login') {
+  stopAutoRefresh();
   root.innerHTML = `
     <section class="account-auth container">
       <div class="account-auth__intro">
@@ -237,10 +266,15 @@ function renderEventCard(event) {
               <strong>Имя получателя внутри</strong>
               <p>Вскрывайте, когда будете готовы узнать, кому дарить подарок.</p>
               <button class="btn btn--dark btn--small" type="button" data-reveal="${event.id}">Вскрыть конверт</button>
+            ` : event.state === 'drawn' ? `
+              <span class="account-envelope__label">Жеребьёвка проведена</span>
+              <strong>Конверт не сформирован</strong>
+              <p>Получатель не назначен. Напишите администратору — он перетасует конверты.</p>
+              <button class="btn btn--ghost btn--small" type="button" data-refresh-cabinet>Проверить снова</button>
             ` : `
               <span class="account-envelope__label">Конверт пока пуст</span>
               <strong>Ждём жеребьёвку</strong>
-              <p>Администратор ещё не провёл жеребьёвку.</p>
+              <p>Администратор ещё не провёл жеребьёвку. Кнопка вскрытия появится здесь после неё.</p>
             `}
           </div>
         </div>`}
@@ -249,6 +283,7 @@ function renderEventCard(event) {
 
 function renderCabinet(data) {
   cabinetData = data;
+  cabinetJson = JSON.stringify(data);
   const user = data.user;
   const events = data.events || [];
   root.innerHTML = `
@@ -260,6 +295,7 @@ function renderCabinet(data) {
           <p>Ваш профиль и новогодние дела. Конверт появляется здесь после жеребьёвки.</p>
         </div>
         <div class="account-cabinet__actions">
+          <button class="btn btn--ghost btn--small" type="button" data-refresh-cabinet>Обновить</button>
           <a class="btn btn--ghost btn--small" href="index.html#events">Все события</a>
           <button class="btn btn--ghost btn--small" type="button" data-logout>Выйти</button>
         </div>
@@ -307,7 +343,25 @@ function renderCabinet(data) {
       </div>
     </section>`;
 
+  startAutoRefresh();
+
+  root.querySelectorAll('[data-refresh-cabinet]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Обновляем…';
+      try {
+        await loadCabinet();
+        toast('Кабинет обновлён.');
+      } catch (error) {
+        toast(error.message);
+        button.disabled = false;
+        button.textContent = 'Обновить';
+      }
+    });
+  });
+
   root.querySelector('[data-logout]').addEventListener('click', async () => {
+    stopAutoRefresh();
     try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
     renderAuth('login');
     toast('Вы вышли из кабинета.');
@@ -399,6 +453,7 @@ async function loadCabinet() {
 }
 
 function renderConnectionError(message) {
+  stopAutoRefresh();
   root.innerHTML = `
     <section class="account-auth container">
       <div class="account-auth__intro">
@@ -439,5 +494,10 @@ async function init() {
     renderConnectionError(error.message);
   }
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !cabinetData || !root.querySelector('.account-cabinet')) return;
+  loadCabinet().catch(() => {});
+});
 
 init();
