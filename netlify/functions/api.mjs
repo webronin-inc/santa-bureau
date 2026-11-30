@@ -137,7 +137,7 @@ let blobStore = null;
 async function getBlobStore() {
   if (!blobStore) {
     const { getStore } = await import('@netlify/blobs');
-    blobStore = getStore(STORE_NAME);
+    blobStore = getStore({ name: STORE_NAME, consistency: 'strong' });
   }
   return blobStore;
 }
