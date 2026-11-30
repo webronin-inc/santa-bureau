@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет — Бюро тайных дел</title>
+  <meta name="theme-color" content="#0a0c11">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="vendor/cormorant-500i.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cloud.css">
+</head>
+<body class="account-body">
+  <div class="site-bg" aria-hidden="true">
+    <div class="site-bg__glow site-bg__glow--gold"></div>
+    <div class="site-bg__glow site-bg__glow--red"></div>
+    <div class="site-bg__grid"></div>
+    <div class="site-bg__grain"></div>
+  </div>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <header class="header is-scrolled">
+    <div class="header__inner container">
+      <a class="brand" href="index.html" aria-label="На главную">
+        <img class="brand__mark" src="assets/emblem-gold.png" alt="" width="34" height="46">
+        <span class="brand__text">
+          <strong>БЮРО</strong>
+          <span>судебной экспертизы<br>и оценки</span>
+        </span>
+      </a>
+      <div class="header__right">
+        <a class="nav__link account-home-link" href="index.html">На главную</a>
+        <a class="admin-entry" href="admin.html" aria-label="Админ-панель">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3.5" y="7" width="9" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.1"/>
+          </svg>
+          <span>Админ</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="account-main" id="accountApp">
+    <div class="cloud-loading"><span></span> Бюро открывает личное дело…</div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__bottom">
+      <p>© 2026 Бюро судебной экспертизы и оценки. Новогодний спецпроект.</p>
+      <a href="index.html" class="footer__up">На главную <span>↑</span></a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="account.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Тайный Санта — Бюро судебной экспертизы и оценки</title>
-  <meta name="description" content="Новогодний спецпроект бюро: тайный Санта без чатов и разоблачений. Заведите дело, соберите соучастников и вскройте конверт.">
+  <meta name="description" content="Новогодний спецпроект бюро: зарегистрируйтесь, присоединитесь к делу и получите личный конверт.">
   <meta name="theme-color" content="#0a0c11">
   <meta property="og:title" content="Тайный Санта — Бюро тайных дел">
   <meta property="og:description" content="Чудеса не подлежат экспертизе. Но мы всё равно их расследуем.">
@@ -15,6 +15,7 @@
   <link rel="preload" href="vendor/cormorant-500i.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="vendor/manrope-400.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cloud.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -50,26 +51,25 @@
 
       <div class="header__right">
         <nav class="nav" aria-label="Основная навигация">
-          <button class="nav__link" type="button" data-scroll="how">Механика</button>
+          <button class="nav__link" type="button" data-scroll="events">События</button>
+          <button class="nav__link" type="button" data-scroll="how">Как это работает</button>
           <button class="nav__link" type="button" data-scroll="story">О бюро</button>
-          <button class="nav__link" type="button" data-scroll="create">Создать дело</button>
         </nav>
         <span class="header__divider" aria-hidden="true"></span>
-        <button class="admin-entry" type="button" data-open-admin aria-label="Админ-панель">
+        <a class="admin-entry" href="admin.html" aria-label="Админ-панель">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="3.5" y="7" width="9" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/>
             <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.1"/>
           </svg>
           <span>Админ-панель</span>
-        </button>
-        <button class="my-cases" type="button" data-open-my>
+        </a>
+        <a class="my-cases account-entry" href="account.html" data-account-link>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.2 4.2h4l1.3 1.6h6.3v7.4H2.2V4.2Z" stroke="currentColor" stroke-width="1"/>
-            <path d="M2.2 6h11.6" stroke="currentColor" stroke-width="1"/>
+            <circle cx="8" cy="5.5" r="2.6" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M2.8 14c.4-3 2.4-4.7 5.2-4.7s4.8 1.7 5.2 4.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
           </svg>
-          <span>Мои дела</span>
-          <span class="my-cases__count" data-my-count hidden>0</span>
-        </button>
+          <span data-account-label>Войти</span>
+        </a>
         <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
           <span></span><span></span>
         </button>
@@ -80,10 +80,11 @@
   <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
     <div class="mobile-menu__inner">
       <p class="mobile-menu__label">Навигация по делу</p>
-      <button type="button" data-scroll="how"><span>01</span> Механика</button>
-      <button type="button" data-scroll="story"><span>02</span> О бюро</button>
-      <button type="button" data-scroll="create"><span>03</span> Создать дело</button>
-      <button type="button" data-open-my><span>04</span> Мои дела</button>
+      <button type="button" data-scroll="events"><span>01</span> События</button>
+      <button type="button" data-scroll="how"><span>02</span> Как это работает</button>
+      <button type="button" data-scroll="story"><span>03</span> О бюро</button>
+      <a href="account.html" class="mobile-menu__account"><span>04</span> Личный кабинет</a>
+      <a href="admin.html" class="mobile-menu__account"><span>05</span> Админ-панель</a>
       <p class="mobile-menu__note">Новогодний спецпроект · 2027</p>
     </div>
   </div>
@@ -104,9 +105,9 @@
         </a>
         <p class="footer__motto">Чудеса не подлежат экспертизе.<br><em>Но мы всё равно их расследуем.</em></p>
         <nav class="footer__nav" aria-label="Навигация в подвале">
-          <button type="button" data-scroll="how">Механика</button>
-          <button type="button" data-scroll="create">Создать дело</button>
-          <button type="button" data-open-my>Мои дела</button>
+          <button type="button" data-scroll="events">События</button>
+          <button type="button" data-scroll="how">Как это работает</button>
+          <a href="account.html" class="footer__admin-link">Личный кабинет</a>
           <a href="admin.html" class="footer__admin-link">Админ-панель</a>
         </nav>
       </div>
@@ -128,5 +129,6 @@
   </noscript>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="cloud-home.js"></script>
 </body>
 </html>

@@ -6,6 +6,11 @@
 import { localApi } from './local-store.js';
 import { isAdminAuthenticated, loginAdmin } from './admin-auth.js';
 
+// GitHub Pages остаётся только как старая ссылка — рабочая версия живёт на Netlify.
+if (location.hostname.endsWith('.github.io')) {
+  location.replace('https://santa-bureau.netlify.app/');
+}
+
 const app = document.getElementById('app');
 const header = document.getElementById('header');
 const boot = document.getElementById('boot');
@@ -209,6 +214,8 @@ function toast(message) {
   toastEl.classList.add('is-visible');
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3200);
 }
+
+window.showToast = toast;
 
 async function copyText(text) {
   const value = String(text ?? '');
@@ -623,16 +630,15 @@ function renderHome() {
 
           <p class="hero__lede">
             Бюро расследует главное новогоднее чудо: <em>кто кому дарит подарок.</em>
-            Соберите соучастников, проведите жеребьёвку и сохраните интригу до самого праздника.
+            Зарегистрируйтесь, присоединитесь к событию и получите личный конверт в кабинете.
           </p>
 
           <div class="hero__actions">
-            <button class="btn btn--gold" type="button" data-scroll="create">
-              <span>Завести дело</span>${icons.arrow}
-            </button>
-            <button class="btn btn--ghost" type="button" data-demo>
-              <span class="btn__play">${icons.play}</span>
-              <span>Демо за 20 секунд</span>
+            <a class="btn btn--gold" href="account.html">
+              <span>Войти в кабинет</span>${icons.arrow}
+            </a>
+            <button class="btn btn--ghost" type="button" data-scroll="events">
+              <span>Смотреть события</span>
             </button>
           </div>
 
@@ -709,15 +715,33 @@ function renderHome() {
       </div>
     </div>
 
+    <section class="section events" id="events">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__left">
+            <div class="eyebrow"><span class="eyebrow__dot"></span> 01 / Открытые дела</div>
+            <h2>Присоединяйтесь<br><em>к новогоднему делу</em></h2>
+          </div>
+          <p class="section-head__aside">
+            События создаёт администратор. Войдите, выберите дело и добавьте свои пожелания — конверт появится в личном кабинете после жеребьёвки.
+          </p>
+        </div>
+        <div id="cloudEvents" class="cloud-events">
+          <div class="cloud-loading"><span></span> Бюро сверяет список дел…</div>
+        </div>
+      </div>
+    </section>
+
+
     <section class="section how" id="how">
       <div class="container">
         <div class="section-head">
           <div class="section-head__left">
-            <div class="eyebrow"><span class="eyebrow__dot"></span> 01 / Механика</div>
-            <h2>Три улики —<br><em>и чудо раскрыто</em></h2>
+            <div class="eyebrow"><span class="eyebrow__dot"></span> 02 / Механика</div>
+            <h2>Три шага —<br><em>и чудо раскрыто</em></h2>
           </div>
           <p class="section-head__aside">
-            Никаких чатов «кто кому». Только ссылки, конверты и здоровая доля азарта.
+            Никаких чатов «кто кому». Только аккаунты, личные конверты и здоровая доля азарта.
             Бюро всё предусмотрело.
           </p>
         </div>
@@ -726,20 +750,20 @@ function renderHome() {
           <article class="step-card" data-reveal style="--i: 0">
             <div class="step-card__top">
               <span class="step-card__num">01</span>
-              <span class="step-card__icon">${icons.folder}</span>
+              <span class="step-card__icon">${icons.users}</span>
             </div>
-            <h3>Заведите дело</h3>
-            <p>Название, бюджет, дата и послание соучастникам. Одна минута — и дело открыто.</p>
-            <span class="step-card__tag">Организатор</span>
+            <h3>Зарегистрируйтесь</h3>
+            <p>Фамилия, имя и пароль. Уникальное имя — ваш вход в личный кабинет и защита от путаницы.</p>
+            <span class="step-card__tag">Личный профиль</span>
           </article>
 
           <article class="step-card" data-reveal style="--i: 1">
             <div class="step-card__top">
               <span class="step-card__num">02</span>
-              <span class="step-card__icon">${icons.users}</span>
+              <span class="step-card__icon">${icons.folder}</span>
             </div>
-            <h3>Соберите соучастников</h3>
-            <p>Добавьте имена и пожелания вручную. В статической версии данные остаются в браузере организатора.</p>
+            <h3>Присоединитесь к событию</h3>
+            <p>Выберите открытое дело на главной и добавьте пожелания. Участвовать можно в нескольких событиях.</p>
             <span class="step-card__tag">Коллеги и близкие</span>
           </article>
 
@@ -749,14 +773,14 @@ function renderHome() {
               <span class="step-card__icon">${icons.gift}</span>
             </div>
             <h3>Вскройте конверт</h3>
-            <p>Бюро проводит жеребьёвку. Каждый видит только своё имя — и хранит тайну до вручения.</p>
+            <p>После жеребьёвки в кабинете появится запечатанный конверт. Внутри — только ваш получатель.</p>
             <span class="step-card__tag">Совершенно секретно</span>
           </article>
         </div>
 
         <div class="how-note">
           ${icons.lock}
-          <p>Бюро не раскрывает пары участников. Личная ссылка — единственный ключ к конверту. Организатор видит только технические ссылки, а не вашу интригу.</p>
+          <p>Конверт появляется только в личном кабинете участника. Пары не публикуются в общем списке и не отправляются в чат.</p>
           <span class="stamp-mini">Проверено</span>
         </div>
       </div>
@@ -765,7 +789,7 @@ function renderHome() {
     <section class="section story" id="story">
       <div class="container story__grid">
         <div class="story__copy" data-reveal>
-          <div class="eyebrow"><span class="eyebrow__dot"></span> 02 / Экспертиза</div>
+          <div class="eyebrow"><span class="eyebrow__dot"></span> 03 / Экспертиза</div>
           <blockquote>«Чудеса не подлежат экспертизе. <em>Но мы всё равно их расследуем.</em>»</blockquote>
           <p>Бюро судебной экспертизы и оценки привыкло иметь дело с фактами. Но раз в году даже у экспертов появляется дело, которое невозможно закрыть без мандаринов, мишуры и одного очень секретного подарка.</p>
           <p>Мы сделали этот сервис, чтобы вам не пришлось вручную тянуть имена из шапки, вести таблицы и случайно раскрыть всю интригу в общем чате.</p>
@@ -789,116 +813,29 @@ function renderHome() {
       </div>
     </section>
 
-    <section class="section create" id="create">
-      <div class="container create__grid">
-        <div class="create__intro" data-reveal>
-          <div class="eyebrow"><span class="eyebrow__dot"></span> 03 / Регистрация дела</div>
-          <h2>Завести<br><em>новогоднее дело</em></h2>
-          <p>Заполните форму — бюро заведёт дело и сохранит его в этом браузере. Участников добавите сразу после создания, а жеребьёвка соберёт конверты.</p>
-          <ul class="create__list">
-            <li>Участники добавляются вручную — без аккаунтов и внешних сервисов.</li>
-            <li>Каждый получает личный конверт с именем получателя.</li>
-            <li>Пары не публикуются: даже организатор видит их только по желанию.</li>
-          </ul>
-          <p class="create__note">
-            <svg width="30" height="24" viewBox="0 0 30 24" fill="none" aria-hidden="true"><path d="M2 18c6-2 13-8 17-14M19 4l1 8M19 4l-8 1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Секретность — наше всё.
-          </p>
-        </div>
-
-        <div class="paper" data-reveal style="--i: 1">
-          <div class="paper__holes" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="paper__top">
-            <span>Форма № 2027-С</span>
-            <span class="paper__stamp">К созданию</span>
-          </div>
-          <h3>Дело о тайном подарке</h3>
-
-          <div class="admin-form-lock" id="adminFormLock" hidden>
-            <span class="admin-form-lock__eyebrow">Служебный доступ</span>
-            <p>Создавать новые дела может только администратор. Это защищает праздник от спама и случайных ошибок.</p>
-            <button class="btn btn--dark btn--small" type="button" data-admin-login>Войти в админ-панель</button>
-          </div>
-
-          <form class="paper__form" id="createForm" novalidate autocomplete="off">
-            <div class="field">
-              <label for="caseTitle">Название дела <em>обязательно</em></label>
-              <input id="caseTitle" name="title" type="text" maxlength="80" placeholder="Новогодний переполох в бюро" required>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="caseBudget">Бюджет <em>необязательно</em></label>
-                <input id="caseBudget" name="budget" type="text" maxlength="40" placeholder="до 3 000 ₽">
-              </div>
-              <div class="field">
-                <label for="eventDate">Дата вручения</label>
-                <input id="eventDate" name="date" type="date">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="organizerName">Организатор <em>обязательно</em></label>
-              <input id="organizerName" name="organizerName" type="text" maxlength="60" placeholder="Ваше имя" required>
-            </div>
-
-            <div class="field">
-              <label for="casePlace">Место и время <em>необязательно</em></label>
-              <input id="casePlace" name="place" type="text" maxlength="90" placeholder="Офис, 18:00">
-            </div>
-
-            <div class="field">
-              <label for="caseMessage">Послание соучастникам <em>необязательно</em></label>
-              <textarea id="caseMessage" name="message" maxlength="600" rows="2" placeholder="Например: подарок должен быть полезным, смешным или очень странным."></textarea>
-            </div>
-
-            <label class="check" for="joinAsOrganizer">
-              <input id="joinAsOrganizer" name="joinAsOrganizer" type="checkbox" checked>
-              <span class="check__box" aria-hidden="true"></span>
-              <span><strong>Я тоже участвую.</strong> Получу конверт наравне со всеми.</span>
-            </label>
-
-            <div class="field field--hidden" id="organizerWishField">
-              <label for="organizerWishlist">Ваши пожелания <em>необязательно</em></label>
-              <textarea id="organizerWishlist" name="organizerWishlist" maxlength="1200" rows="2" placeholder="Что вы любите? Чего точно не стоит дарить?"></textarea>
-            </div>
-
-            <p class="form-error" role="alert"></p>
-
-            <button class="paper__submit" type="submit">
-              <span>Создать дело</span>
-              <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true"><path d="M2 8h13M10 3l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-
-            <p class="paper__foot">${icons.lock} Дело сохранится в этом браузере. Ссылки на конверты появятся после жеребьёвки.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-
     <section class="section faq" id="faq">
       <div class="container faq__grid">
         <div class="faq__intro">
           <div class="eyebrow"><span class="eyebrow__dot"></span> 04 / Вопросы</div>
           <h2>Что ещё<br><em>следует знать</em></h2>
-          <p>Коротко о том, как бюро хранит тайны и что делать, если конверт потерялся.</p>
+          <p>Коротко о регистрации, конвертах и том, кто может создавать дела.</p>
         </div>
         <div class="faq__list">
           <details class="faq__item" open>
-            <summary><span class="faq__num">01</span> Участники увидят, кто кому дарит?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Нет. После жеребьёвки каждый получает личную ссылку и видит только имя своего получателя. Пары не публикуются в общем доступе и не отправляются в чат.</div>
+            <summary><span class="faq__num">01</span> Кто создаёт события?<span class="faq__plus"></span></summary>
+            <div class="faq__answer">Только администратор. Он создаёт дело в админ-панели, после чего оно появляется на главной. Обычные пользователи могут только присоединяться — так проще избежать спама и ошибок.</div>
           </details>
           <details class="faq__item">
-            <summary><span class="faq__num">02</span> Можно ли провести жеребьёвку заново?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Да. Пока подарки не вручены, организатор может перетасовать конверты или вернуть дело в режим набора. Старые назначения будут аннулированы.</div>
+            <summary><span class="faq__num">02</span> Где я увижу получателя?<span class="faq__plus"></span></summary>
+            <div class="faq__answer">В личном кабинете. После жеребьёвки там появится запечатанный конверт. Нажмите «Вскрыть» — и увидите имя получателя и его пожелания.</div>
           </details>
           <details class="faq__item">
-            <summary><span class="faq__num">03</span> Что делать, если участник потерял ссылку?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Организатор открывает «Мои дела» и копирует нужную ссылку из списка. Ссылка на конверт содержит назначение внутри себя — сервер для неё не нужен.</div>
+            <summary><span class="faq__num">03</span> Можно ли изменить пожелания?<span class="faq__plus"></span></summary>
+            <div class="faq__answer">Да, пока не проведена жеребьёвка. После неё состав и пожелания фиксируются, чтобы никто не запутался.</div>
           </details>
           <details class="faq__item">
             <summary><span class="faq__num">04</span> Нужна ли регистрация?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Нет. Организатор вводит имена и пожелания в своём браузере. Участнику достаточно открыть личную ссылку на конверт. Внешние сервисы и аккаунты не нужны.</div>
+            <div class="faq__answer">Да. Укажите фамилию, имя и пароль. Пара «Фамилия + Имя» должна быть уникальной — это ваш вход и защита от путаницы.</div>
           </details>
         </div>
       </div>
@@ -908,9 +845,9 @@ function renderHome() {
       <div class="container">
         <div class="final__panel" data-reveal>
           <div class="eyebrow"><span class="eyebrow__dot"></span> Дело почти закрыто</div>
-          <h2>Осталось только<br><em>завести дело</em></h2>
-          <p>Один клик — и у вашей команды появится новогодняя интрига. Без таблиц, чатов и разоблачений.</p>
-          <button class="btn btn--gold" type="button" data-scroll="create"><span>Создать дело</span>${icons.arrow}</button>
+          <h2>Осталось только<br><em>войти в кабинет</em></h2>
+          <p>Зарегистрируйтесь, присоединитесь к событию и дождитесь конверта. Без таблиц, чатов и разоблачений.</p>
+          <a class="btn btn--gold" href="account.html"><span>Личный кабинет</span>${icons.arrow}</a>
         </div>
       </div>
     </section>

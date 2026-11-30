@@ -1,6 +1,7 @@
 node_modules/
 .env
 .env.*
+.data/
 .tmp_shots/
 .tmp_chrome/
 .tmp_chrome2/

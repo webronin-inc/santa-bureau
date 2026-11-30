@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Локальный архив — Бюро тайных дел</title>
+  <title>Админ-панель — Бюро тайных дел</title>
   <meta name="theme-color" content="#0a0c11">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="cloud.css">
 </head>
 <body class="admin-body">
   <div class="admin-bg" aria-hidden="true">
@@ -19,7 +20,7 @@
 
   <header class="admin-header">
     <div class="container admin-header__inner">
-      <a class="brand" href="./" aria-label="Бюро судебной экспертизы и оценки — на главную">
+      <a class="brand" href="./" aria-label="На главную">
         <img class="brand__mark" src="assets/emblem-gold.png" alt="" width="34" height="46">
         <span class="brand__text">
           <strong>БЮРО</strong>
@@ -27,7 +28,7 @@
         </span>
       </a>
       <div class="admin-header__actions">
-        <span class="admin-chip">Архив браузера</span>
+        <span class="admin-chip">Админ-панель</span>
         <a class="admin-link" href="./">На сайт</a>
         <button class="admin-logout" id="logoutBtn" type="button" hidden>Выйти</button>
       </div>
@@ -39,24 +40,21 @@
       <div class="container admin-login__grid">
         <div class="admin-login__intro">
           <div class="eyebrow"><span class="eyebrow__dot"></span> Служебный доступ · 2027</div>
-          <h1>Вход<br><em>в архив</em></h1>
-          <p>Локальный архив организатора. Создание дел и управление ими доступно только администратору.</p>
+          <h1>Вход<br><em>в админ-панель</em></h1>
+          <p>Только администратор создаёт события, видит пользователей и проводит жеребьёвку.</p>
           <div class="admin-login__seal">
             <span class="seal" aria-hidden="true">S<small>2027</small></span>
             <p>Совершенно секретно.<br><span>Даже для Санты.</span></p>
           </div>
         </div>
-
         <div class="paper admin-login__paper">
-          <div class="paper__holes" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="paper__top">
             <span>Форма доступа № 01</span>
             <span class="paper__stamp">Только персонал</span>
           </div>
           <h2>Служебный вход</h2>
-          <p class="admin-login__lead">Введите данные администратора. Архив и создание дел откроются после проверки пароля.</p>
-
-          <form class="paper__form" id="adminPageLoginForm" novalidate autocomplete="on">
+          <p class="admin-login__lead">Пароль администратора задаётся в переменных Netlify: ADMIN_LOGIN и ADMIN_PASSWORD.</p>
+          <form class="paper__form" id="adminPageLoginForm" novalidate>
             <div class="field">
               <label for="adminPageLogin">Логин</label>
               <input id="adminPageLogin" name="login" type="text" autocomplete="username" placeholder="admin" required>
@@ -66,11 +64,8 @@
               <input id="adminPagePassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
             </div>
             <p class="form-error" role="alert"></p>
-            <button class="paper__submit" type="submit">
-              <span>Войти в архив</span>
-              <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true"><path d="M2 8h13M10 3l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <p class="paper__foot"><span class="admin-lock">◈</span> Доступ действует 12 часов в этой вкладке.</p>
+            <button class="paper__submit" type="submit"><span>Войти в архив</span><span>→</span></button>
+            <p class="paper__foot"><span class="admin-lock">◈</span> Доступ действует 7 дней в этой вкладке.</p>
           </form>
         </div>
       </div>
@@ -80,88 +75,106 @@
       <div class="container">
         <div class="admin-titlebar">
           <div>
-            <div class="eyebrow"><span class="eyebrow__dot"></span> Все дела этого браузера</div>
-            <h1>Локальный <em>архив</em></h1>
-            <p>Данные не покидают это устройство. Здесь видны комнаты, участники и пары, созданные на этом компьютере.</p>
+            <div class="eyebrow"><span class="eyebrow__dot"></span> Управление спецпроектом</div>
+            <h1>Админ-<em>панель</em></h1>
+            <p>Создавайте события, следите за участниками и проводите жеребьёвку.</p>
           </div>
           <div class="admin-titlebar__actions">
             <button class="btn btn--ghost btn--small" id="refreshBtn" type="button">Обновить</button>
-            <button class="btn btn--gold btn--small" id="newCaseLink" type="button" data-go-create>Новое дело</button>
+            <button class="btn btn--gold btn--small" id="createEventBtn" type="button">Создать событие</button>
           </div>
-        </div>
-
-        <div class="admin-local-note">
-          <span aria-hidden="true">◈</span>
-          <p><strong>Статический режим.</strong> Общей базы нет: архив существует только в этом браузере. Для сохранности скачивайте JSON дела. Ссылки на конверты работают на любом устройстве.</p>
         </div>
 
         <div class="admin-stats">
-          <div class="admin-stat">
-            <span class="admin-stat__label">Всего дел</span>
-            <strong id="statRooms">0</strong>
-            <small>в архиве</small>
-          </div>
-          <div class="admin-stat">
-            <span class="admin-stat__label">Участники</span>
-            <strong id="statParticipants">0</strong>
-            <small>человек</small>
-          </div>
-          <div class="admin-stat">
-            <span class="admin-stat__label">Идёт набор</span>
-            <strong id="statOpen">0</strong>
-            <small>открытых дел</small>
-          </div>
-          <div class="admin-stat">
-            <span class="admin-stat__label">Жеребьёвка</span>
-            <strong id="statDrawn">0</strong>
-            <small>проведена</small>
-          </div>
+          <div class="admin-stat"><span class="admin-stat__label">Пользователи</span><strong id="statUsers">0</strong><small>аккаунтов</small></div>
+          <div class="admin-stat"><span class="admin-stat__label">События</span><strong id="statEvents">0</strong><small>дел</small></div>
+          <div class="admin-stat"><span class="admin-stat__label">Участники</span><strong id="statParticipants">0</strong><small>человек</small></div>
+          <div class="admin-stat"><span class="admin-stat__label">Жеребьёвка</span><strong id="statDrawn">0</strong><small>проведена</small></div>
         </div>
 
-        <div class="admin-toolbar">
-          <label class="admin-search">
-            <span aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" placeholder="Найти дело, код или организатора" autocomplete="off">
-          </label>
-          <select id="stateFilter" class="admin-select" aria-label="Фильтр по состоянию">
-            <option value="all">Все дела</option>
-            <option value="open">Идёт набор</option>
-            <option value="drawn">Жеребьёвка проведена</option>
-            <option value="demo">Демо-дела</option>
-          </select>
-          <span class="admin-count" id="roomCount">0 дел</span>
+        <div class="cloud-admin-grid">
+          <section>
+            <div class="account-section-head">
+              <h2>События <span id="eventsCount">0</span></h2>
+              <p>Публичный список на главной.</p>
+            </div>
+            <div id="adminEvents" class="cloud-admin-events"><div class="cloud-loading"><span></span> Загружаем события…</div></div>
+          </section>
+          <aside>
+            <div class="account-section-head">
+              <h2>Пользователи <span id="usersCount">0</span></h2>
+              <p>Зарегистрированные аккаунты.</p>
+            </div>
+            <div id="adminUsers" class="cloud-admin-users"><div class="cloud-loading"><span></span> Загружаем…</div></div>
+          </aside>
         </div>
-
-        <div class="admin-room-list" id="roomList" aria-live="polite"></div>
-
-        <div class="admin-empty" id="panelEmpty" hidden>
-          <span class="seal" aria-hidden="true">S<small>2027</small></span>
-          <h2>Архив пока пуст</h2>
-          <p>Как только появится первое дело, оно будет здесь. Создайте его на основном сайте.</p>
-          <button class="btn btn--gold" type="button" data-go-create>Создать дело</button>
-        </div>
-
-        <p class="admin-footnote">Локальный архив видит пары и пожелания этого браузера. Участники видят только свои конверты.</p>
       </div>
     </section>
   </main>
 
   <footer class="admin-footer">
-    <div class="container">
-      <span>Бюро судебной экспертизы и оценки · локальный архив</span>
-      <span>GitHub Pages · без сервера</span>
-    </div>
+    <div class="container"><span>Бюро судебной экспертизы и оценки · спецпроект</span><span>Netlify · 2027</span></div>
   </footer>
 
-  <dialog class="admin-dialog" id="roomDialog">
-    <div class="admin-dialog__panel">
-      <button class="admin-dialog__close" id="dialogClose" type="button" aria-label="Закрыть">×</button>
-      <div id="dialogBody"></div>
+  <dialog class="cloud-dialog cloud-dialog--wide" id="eventDialog">
+    <div class="cloud-dialog__panel">
+      <button class="cloud-dialog__close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+      <span class="cloud-dialog__eyebrow">Новое дело</span>
+      <h2>Создать событие</h2>
+      <p>После создания оно сразу появится на главной.</p>
+      <form class="cloud-form" id="createEventForm">
+        <div class="field field--dark">
+          <label for="eventTitle">Название</label>
+          <input id="eventTitle" name="title" type="text" maxlength="80" placeholder="Новогодний ужин в бюро" required>
+        </div>
+        <div class="field-row">
+          <div class="field field--dark">
+            <label for="eventBudget">Бюджет</label>
+            <input id="eventBudget" name="budget" type="text" maxlength="40" placeholder="до 3 000 ₽">
+          </div>
+          <div class="field field--dark">
+            <label for="eventDate">Дата</label>
+            <input id="eventDate" name="date" type="date">
+          </div>
+        </div>
+        <div class="field field--dark">
+          <label for="eventPlace">Место и время</label>
+          <input id="eventPlace" name="place" type="text" maxlength="90" placeholder="Офис, 18:00">
+        </div>
+        <div class="field field--dark">
+          <label for="eventMessage">Послание участникам</label>
+          <textarea id="eventMessage" name="message" maxlength="600" rows="3" placeholder="Подарок обязателен. Разоблачение — нет."></textarea>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="cloud-dialog__actions">
+          <button class="btn btn--gold" type="submit">Создать</button>
+          <button class="btn btn--ghost" type="button" data-close-dialog>Отмена</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="cloud-dialog" id="passwordDialog">
+    <div class="cloud-dialog__panel">
+      <button class="cloud-dialog__close" type="button" data-close-password aria-label="Закрыть">×</button>
+      <span class="cloud-dialog__eyebrow">Сброс пароля</span>
+      <h2 id="passwordUserName">Пользователь</h2>
+      <p>Задайте новый пароль. Сообщите его пользователю лично.</p>
+      <form class="cloud-form" id="resetPasswordForm">
+        <div class="field field--dark">
+          <label for="resetPassword">Новый пароль</label>
+          <input id="resetPassword" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="cloud-dialog__actions">
+          <button class="btn btn--gold" type="submit">Сохранить пароль</button>
+          <button class="btn btn--ghost" type="button" data-close-password>Отмена</button>
+        </div>
+      </form>
     </div>
   </dialog>
 
   <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
-
   <script type="module" src="admin.js"></script>
 </body>
 </html>

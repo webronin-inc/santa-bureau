@@ -168,6 +168,10 @@ svg {
   max-width: 100%;
 }
 
+img {
+  height: auto;
+}
+
 h1,
 h2,
 h3,
@@ -1845,6 +1849,8 @@ ul {
 .story__logo img {
   width: 92%;
   max-width: 420px;
+  height: auto;
+  object-fit: contain;
   filter: drop-shadow(0 0 30px rgba(215, 181, 120, 0.08));
   opacity: 0.92;
 }

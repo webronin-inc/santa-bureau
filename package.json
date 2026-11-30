@@ -1,13 +1,16 @@
 {
   "name": "santa-bureau",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Тайный Санта — статический сайт для GitHub Pages",
+  "description": "Тайный Санта — аккаунты, события и личные конверты",
   "scripts": {
-    "start": "node scripts/serve.mjs",
-    "check": "node --check app.js && node --check admin.js && node --check local-store.js && node --check admin-auth.js",
-    "test": "node scripts/test-static.mjs"
+    "start": "node scripts/dev-server.mjs",
+    "check": "node --check app.js && node --check account.js && node --check admin.js && node --check cloud-home.js && node --check netlify/functions/api.mjs",
+    "test": "node scripts/test-cloud.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
   },
   "engines": {
     "node": ">=20"
