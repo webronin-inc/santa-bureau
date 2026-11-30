@@ -1,0 +1,16 @@
+{
+  "name": "santa-bureau",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Тайный Санта — новогодний спецпроект бюро",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node scripts/smoke-test.mjs",
+    "seed:special": "node scripts/create-special-event.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

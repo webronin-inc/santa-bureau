@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.example
+data
+preview
+.tmp*
+README.md
+assets/README.md

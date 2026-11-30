@@ -1,0 +1,10 @@
+data/rooms.json
+data/admin.json
+data/admin-initial-password.txt
+data/*.tmp
+.env
+.tmp_shots/
+.tmp_chrome/
+.tmp_chrome2/
+.DS_Store
+Thumbs.db

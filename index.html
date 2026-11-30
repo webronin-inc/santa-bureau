@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тайный Санта — Бюро судебной экспертизы и оценки</title>
+  <meta name="description" content="Новогодний спецпроект бюро: тайный Санта без чатов и разоблачений. Заведите дело, соберите соучастников и вскройте конверт.">
+  <meta name="theme-color" content="#0a0c11">
+  <meta property="og:title" content="Тайный Санта — Бюро тайных дел">
+  <meta property="og:description" content="Чудеса не подлежат экспертизе. Но мы всё равно их расследуем.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="vendor/cormorant-500i.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="vendor/manrope-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__inner">
+      <img class="boot__mark" src="assets/emblem-gold.png" alt="" width="70" height="96">
+      <div class="boot__line"><span></span></div>
+      <p class="boot__label">Бюро тайных дел</p>
+      <p class="boot__sub">открывает сезон</p>
+    </div>
+  </div>
+
+  <div class="site-bg" aria-hidden="true">
+    <div class="site-bg__glow site-bg__glow--gold"></div>
+    <div class="site-bg__glow site-bg__glow--red"></div>
+    <div class="site-bg__grid"></div>
+    <div class="site-bg__grain"></div>
+  </div>
+
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <header class="header" id="header">
+    <div class="header__inner container">
+      <a class="brand" href="#/" aria-label="Бюро судебной экспертизы и оценки — на главную">
+        <img class="brand__mark" src="assets/emblem-gold.png" alt="" width="34" height="46">
+        <span class="brand__text">
+          <strong>БЮРО</strong>
+          <span>судебной экспертизы<br>и оценки</span>
+        </span>
+      </a>
+
+      <div class="header__right">
+        <nav class="nav" aria-label="Основная навигация">
+          <button class="nav__link" type="button" data-scroll="how">Механика</button>
+          <button class="nav__link" type="button" data-scroll="story">О бюро</button>
+          <button class="nav__link" type="button" data-scroll="create">Создать дело</button>
+        </nav>
+        <span class="header__divider" aria-hidden="true"></span>
+        <button class="my-cases" type="button" data-open-my>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.2 4.2h4l1.3 1.6h6.3v7.4H2.2V4.2Z" stroke="currentColor" stroke-width="1"/>
+            <path d="M2.2 6h11.6" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <span>Мои дела</span>
+          <span class="my-cases__count" data-my-count hidden>0</span>
+        </button>
+        <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu__inner">
+      <p class="mobile-menu__label">Навигация по делу</p>
+      <button type="button" data-scroll="how"><span>01</span> Механика</button>
+      <button type="button" data-scroll="story"><span>02</span> О бюро</button>
+      <button type="button" data-scroll="create"><span>03</span> Создать дело</button>
+      <button type="button" data-open-my><span>04</span> Мои дела</button>
+      <p class="mobile-menu__note">Новогодний спецпроект · 2027</p>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div id="app"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <a class="footer__brand" href="#/">
+          <img src="assets/emblem-gold.png" alt="" width="48" height="66">
+          <span>
+            <strong>БЮРО</strong>
+            <small>судебной экспертизы и оценки</small>
+          </span>
+        </a>
+        <p class="footer__motto">Чудеса не подлежат экспертизе.<br><em>Но мы всё равно их расследуем.</em></p>
+        <nav class="footer__nav" aria-label="Навигация в подвале">
+          <button type="button" data-scroll="how">Механика</button>
+          <button type="button" data-scroll="create">Создать дело</button>
+          <button type="button" data-open-my>Мои дела</button>
+          <a href="/admin" class="footer__admin-link">Вход в архив</a>
+        </nav>
+      </div>
+      <div class="footer__rule"></div>
+      <div class="footer__bottom">
+        <p>© <span id="year">2026</span> Бюро судебной экспертизы и оценки. Новогодний спецпроект.</p>
+        <p class="footer__fine">Сделано с любовью, снегом и здоровой долей иронии.</p>
+        <button type="button" class="footer__up" data-scroll-top>Наверх <span>↑</span></button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-root" id="modalRoot"></div>
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+  <noscript>
+    <div class="noscript">Для работы тайного Санты нужен JavaScript. Без него это было бы слишком просто.</div>
+  </noscript>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
