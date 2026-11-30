@@ -293,4 +293,5 @@ docker run -p 4173:4173 -e ADMIN_PASSWORD="длинный-пароль" -v "${PW
   мобильная раскладка.
 - XSS-экранирование и отсутствие горизонтального переполнения на 390 px.
 - Desktop 1440×1100, 1080×1080 и мобильный 390×844 в Chromium.
-- `npm test` проходит локально и в GitHub Actions.
+- `npm test` проходит локально; workflow для GitHub Actions готов в
+  `.github/workflows/ci.yml`.
