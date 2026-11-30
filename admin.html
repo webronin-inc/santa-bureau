@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Архив бюро — вход</title>
+  <title>Локальный архив — Бюро тайных дел</title>
   <meta name="theme-color" content="#0a0c11">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
@@ -19,7 +19,7 @@
 
   <header class="admin-header">
     <div class="container admin-header__inner">
-      <a class="brand" href="/" aria-label="Бюро судебной экспертизы и оценки — на главную">
+      <a class="brand" href="./" aria-label="Бюро судебной экспертизы и оценки — на главную">
         <img class="brand__mark" src="assets/emblem-gold.png" alt="" width="34" height="46">
         <span class="brand__text">
           <strong>БЮРО</strong>
@@ -27,67 +27,30 @@
         </span>
       </a>
       <div class="admin-header__actions">
-        <span class="admin-chip">Архив</span>
-        <a class="admin-link" href="/">На сайт</a>
-        <button class="admin-logout" id="logoutBtn" type="button" hidden>Выйти</button>
+        <span class="admin-chip">Архив браузера</span>
+        <a class="admin-link" href="./">На сайт</a>
       </div>
     </div>
   </header>
 
   <main class="admin-main">
-    <section class="admin-login" id="loginView">
-      <div class="container admin-login__grid">
-        <div class="admin-login__intro">
-          <div class="eyebrow"><span class="eyebrow__dot"></span> Служебный доступ · 2027</div>
-          <h1>Вход<br><em>в архив</em></h1>
-          <p>Здесь хранятся все дела бюро: участники, пожелания и результаты жеребьёвок. Доступ — только по логину и паролю.</p>
-          <div class="admin-login__seal">
-            <span class="seal" aria-hidden="true">S<small>2027</small></span>
-            <p>Совершенно секретно.<br><span>Даже для Санты.</span></p>
-          </div>
-        </div>
-
-        <div class="paper admin-login__paper">
-          <div class="paper__holes" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="paper__top">
-            <span>Форма доступа № 01</span>
-            <span class="paper__stamp">Только персонал</span>
-          </div>
-          <h2>Служебный вход</h2>
-          <p class="admin-login__lead">Введите данные администратора. После входа вы увидите все дела и сможете управлять архивом.</p>
-
-          <form class="paper__form" id="loginForm" novalidate autocomplete="on">
-            <div class="field">
-              <label for="adminLogin">Логин</label>
-              <input id="adminLogin" name="login" type="text" autocomplete="username" placeholder="admin" required>
-            </div>
-            <div class="field">
-              <label for="adminPassword">Пароль</label>
-              <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
-            </div>
-            <p class="form-error" role="alert"></p>
-            <button class="paper__submit" type="submit">
-              <span id="loginSubmitText">Войти в архив</span>
-              <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true"><path d="M2 8h13M10 3l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <p class="paper__foot"><span class="admin-lock">◈</span> Пароль и сессия защищены. Не передавайте доступ третьим лицам.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <section class="admin-panel" id="panelView" hidden>
+    <section class="admin-panel" id="panelView">
       <div class="container">
         <div class="admin-titlebar">
           <div>
-            <div class="eyebrow"><span class="eyebrow__dot"></span> Все дела бюро</div>
-            <h1>Архив <em>дел</em></h1>
-            <p>Глобальная панель управления. Здесь видны все комнаты, участники и пары.</p>
+            <div class="eyebrow"><span class="eyebrow__dot"></span> Все дела этого браузера</div>
+            <h1>Локальный <em>архив</em></h1>
+            <p>Данные не покидают это устройство. Здесь видны комнаты, участники и пары, созданные на этом компьютере.</p>
           </div>
           <div class="admin-titlebar__actions">
             <button class="btn btn--ghost btn--small" id="refreshBtn" type="button">Обновить</button>
             <button class="btn btn--gold btn--small" id="newCaseLink" type="button" data-go-create>Новое дело</button>
           </div>
+        </div>
+
+        <div class="admin-local-note">
+          <span aria-hidden="true">◈</span>
+          <p><strong>Статический режим.</strong> Общей базы нет: архив существует только в этом браузере. Для сохранности скачивайте JSON дела. Ссылки на конверты работают на любом устройстве.</p>
         </div>
 
         <div class="admin-stats">
@@ -132,19 +95,19 @@
         <div class="admin-empty" id="panelEmpty" hidden>
           <span class="seal" aria-hidden="true">S<small>2027</small></span>
           <h2>Архив пока пуст</h2>
-          <p>Как только появится первое дело, оно будет здесь. Или создайте его на основном сайте.</p>
+          <p>Как только появится первое дело, оно будет здесь. Создайте его на основном сайте.</p>
           <button class="btn btn--gold" type="button" data-go-create>Создать дело</button>
         </div>
 
-        <p class="admin-footnote">Админ-панель видит пары и пожелания. Участники видят только свои конверты.</p>
+        <p class="admin-footnote">Локальный архив видит пары и пожелания этого браузера. Участники видят только свои конверты.</p>
       </div>
     </section>
   </main>
 
   <footer class="admin-footer">
     <div class="container">
-      <span>Бюро судебной экспертизы и оценки · служебный архив</span>
-      <span>Доступ защищён сессией · 12 часов</span>
+      <span>Бюро судебной экспертизы и оценки · локальный архив</span>
+      <span>GitHub Pages · без сервера</span>
     </div>
   </footer>
 

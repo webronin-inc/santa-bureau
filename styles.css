@@ -2863,6 +2863,57 @@ ul {
   margin-bottom: 12px;
 }
 
+.local-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-3);
+  white-space: nowrap;
+}
+
+.local-mode-pill svg {
+  width: 9px;
+  height: 9px;
+}
+
+.local-mode-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 13px;
+  padding: 10px 12px;
+  border-left: 1px solid var(--gold-3);
+  background: rgba(215, 181, 120, 0.035);
+}
+
+.local-mode-note__mark {
+  flex: none;
+  color: var(--gold-3);
+  padding-top: 1px;
+}
+
+.local-mode-note__mark svg {
+  width: 10px;
+  height: 10px;
+}
+
+.local-mode-note p {
+  font-size: 9px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.local-mode-note strong {
+  color: var(--cream-dim);
+  font-weight: 600;
+}
+
 .invite-strip__icon {
   display: grid;
   place-items: center;
@@ -3706,6 +3757,18 @@ ul {
 
 .join__closed .btn {
   margin-top: 24px;
+}
+
+.join__closed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.join__closed-actions .btn {
+  margin-top: 0;
 }
 
 .join__existing {

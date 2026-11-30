@@ -1,11 +1,10 @@
 /* =========================================================
-   Админ-панель бюро
+   Локальный архив бюро — статическая версия
    ========================================================= */
 
-const loginView = document.getElementById('loginView');
+import { localApi } from './local-store.js';
+
 const panelView = document.getElementById('panelView');
-const loginForm = document.getElementById('loginForm');
-const logoutBtn = document.getElementById('logoutBtn');
 const refreshBtn = document.getElementById('refreshBtn');
 const searchInput = document.getElementById('searchInput');
 const stateFilter = document.getElementById('stateFilter');
@@ -49,12 +48,7 @@ function formatDateTime(iso) {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
+  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
 let toastTimer = null;
@@ -65,96 +59,14 @@ function toast(message) {
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3400);
 }
 
-class AdminApiError extends Error {
-  constructor(message, status) {
-    super(message);
-    this.status = status;
-  }
-}
-
 async function api(path, { method = 'GET', body } = {}) {
-  let response;
-  try {
-    response = await fetch(path, {
-      method,
-      cache: 'no-store',
-      credentials: 'same-origin',
-      headers: {
-        Accept: 'application/json',
-        'X-Requested-With': 'santa-admin',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new AdminApiError('Сервер не отвечает. Проверьте, что он запущен.', 0);
-  }
-  const raw = await response.text();
-  let data = {};
-  try {
-    data = raw ? JSON.parse(raw) : {};
-  } catch {
-    data = {};
-  }
-  if (!response.ok) throw new AdminApiError(data.error || 'Запрос не выполнен.', response.status);
-  return data;
-}
-
-function setLoading(button, loading) {
-  if (!button) return;
-  button.classList.toggle('is-loading', loading);
-  button.disabled = loading;
-  button.setAttribute('aria-busy', String(loading));
-}
-
-function formError(form, message) {
-  const error = form.querySelector('.form-error');
-  if (!error) return;
-  error.textContent = message;
-  error.classList.add('is-visible');
-}
-
-function clearFormError(form) {
-  const error = form?.querySelector('.form-error');
-  if (!error) return;
-  error.textContent = '';
-  error.classList.remove('is-visible');
-}
-
-function showLogin() {
-  loginView.hidden = false;
-  panelView.hidden = true;
-  logoutBtn.hidden = true;
-  document.title = 'Архив бюро — вход';
-  setTimeout(() => document.getElementById('adminLogin')?.focus(), 150);
-}
-
-function showPanel() {
-  loginView.hidden = true;
-  panelView.hidden = false;
-  logoutBtn.hidden = false;
-  document.title = 'Архив бюро — все дела';
-}
-
-async function checkSession() {
-  try {
-    const data = await api('/api/admin/session');
-    if (data.authenticated) {
-      showPanel();
-      await loadRooms();
-    } else {
-      showLogin();
-    }
-  } catch (error) {
-    showLogin();
-    formError(loginForm, error.message);
-  }
+  return localApi(path, { method, body });
 }
 
 async function loadRooms() {
   if (state.loading) return;
   state.loading = true;
-  roomList.innerHTML = '<div class="admin-loading">Бюро поднимает архив…</div>';
+  roomList.innerHTML = '<div class="admin-loading">Бюро поднимает локальный архив…</div>';
   try {
     const data = await api('/api/admin/rooms');
     state.rooms = data.rooms || [];
@@ -162,13 +74,8 @@ async function loadRooms() {
     renderStats();
     renderRooms();
   } catch (error) {
-    if (error.status === 401) {
-      showLogin();
-      formError(loginForm, 'Сессия истекла. Войдите ещё раз.');
-    } else {
-      roomList.innerHTML = `<div class="admin-loading">${esc(error.message)}</div>`;
-      toast(error.message);
-    }
+    roomList.innerHTML = `<div class="admin-loading">${esc(error.message)}</div>`;
+    toast(error.message);
   } finally {
     state.loading = false;
   }
@@ -232,7 +139,7 @@ function renderRooms() {
     panelEmpty.classList.add('is-visible');
     if (state.rooms.length === 0) {
       panelEmpty.querySelector('h2').textContent = 'Архив пока пуст';
-      panelEmpty.querySelector('p').textContent = 'Как только появится первое дело, оно будет здесь. Или создайте его на основном сайте.';
+      panelEmpty.querySelector('p').textContent = 'Как только появится первое дело, оно будет здесь. Создайте его на основном сайте.';
     } else {
       panelEmpty.querySelector('h2').textContent = 'Ничего не найдено';
       panelEmpty.querySelector('p').textContent = 'Попробуйте изменить запрос или фильтр. В архиве есть другие дела.';
@@ -243,6 +150,7 @@ function renderRooms() {
 }
 
 async function openRoom(id) {
+  roomDialog.dataset.roomId = id;
   dialogBody.innerHTML = '<div class="admin-loading">Открываем дело…</div>';
   roomDialog.showModal();
   try {
@@ -250,11 +158,6 @@ async function openRoom(id) {
     renderRoomDetail(data);
   } catch (error) {
     dialogBody.innerHTML = `<div class="admin-loading">${esc(error.message)}</div>`;
-    if (error.status === 401) {
-      roomDialog.close();
-      showLogin();
-      formError(loginForm, 'Сессия истекла. Войдите ещё раз.');
-    }
   }
 }
 
@@ -263,7 +166,6 @@ function renderRoomDetail(data) {
   const participants = data.participants || [];
   const isDrawn = room.state === 'drawn';
   const special = room.specialGroup || {};
-  const inviteUrl = `${location.origin}/#/join/${encodeURIComponent(room.code)}`;
 
   const specialNote = special.enabled
     ? special.active
@@ -299,76 +201,42 @@ function renderRoomDetail(data) {
       ${specialNote}
       <div class="admin-detail__participants">${rows || '<div class="admin-loading">В деле пока нет участников.</div>'}</div>
       <div class="admin-detail__actions">
-        <button class="btn btn--ghost" type="button" data-copy-invite="${esc(inviteUrl)}">Скопировать ссылку-приглашение</button>
-        <a class="btn btn--ghost" href="/#/join/${esc(room.code)}" target="_blank" rel="noopener">Открыть приглашение</a>
+        <button class="btn btn--ghost" type="button" data-export-room>Скачать JSON дела</button>
         <button class="btn btn--red" type="button" data-delete-room="${esc(room.id)}">Удалить дело</button>
       </div>
-      <p class="admin-detail__note">Админ видит все пары и пожелания. Участнику доступен только его личный конверт.</p>
+      <p class="admin-detail__note">Это локальный архив браузера. Ссылки на конверты работают на любом устройстве и не требуют сервера.</p>
     </div>`;
 }
 
-async function deleteRoom(id) {
+function deleteRoom(id) {
   const room = state.rooms.find((item) => item.id === id);
   if (!room) return;
-  const confirmed = window.confirm(`Удалить дело № ${room.code} «${room.title}»? Действие необратимо.`);
-  if (!confirmed) return;
-  try {
-    await api(`/api/admin/rooms/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    roomDialog.close();
-    toast(`Дело № ${room.code} удалено.`);
-    await loadRooms();
-  } catch (error) {
-    toast(error.message);
-    if (error.status === 401) {
+  if (!window.confirm(`Удалить дело № ${room.code} «${room.title}»? Действие необратимо.`)) return;
+  api(`/api/admin/rooms/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    .then(async () => {
       roomDialog.close();
-      showLogin();
-    }
-  }
+      toast(`Дело № ${room.code} удалено.`);
+      await loadRooms();
+    })
+    .catch((error) => toast(error.message));
 }
 
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('Скопировано.');
-  } catch {
-    toast('Не удалось скопировать. Выделите текст вручную.');
-  }
+function exportRoom() {
+  const room = state.rooms.find((item) => item.id === roomDialog.dataset.roomId);
+  if (!room) return;
+  api(`/api/admin/rooms/${encodeURIComponent(room.id)}`).then((data) => {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `santa-bureau-${room.code}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Резервная копия скачана.');
+  }).catch((error) => toast(error.message));
 }
-
-loginForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  clearFormError(loginForm);
-  const data = new FormData(loginForm);
-  const login = String(data.get('login') || '').trim();
-  const password = String(data.get('password') || '');
-  if (!login || !password) {
-    formError(loginForm, 'Введите логин и пароль.');
-    return;
-  }
-  const button = loginForm.querySelector('.paper__submit');
-  setLoading(button, true);
-  try {
-    await api('/api/admin/login', { method: 'POST', body: { login, password } });
-    loginForm.reset();
-    showPanel();
-    await loadRooms();
-    toast('Доступ разрешён. Архив открыт.');
-  } catch (error) {
-    formError(loginForm, error.message);
-    setLoading(button, false);
-  }
-});
-
-logoutBtn.addEventListener('click', async () => {
-  try {
-    await api('/api/admin/logout', { method: 'POST' });
-  } catch {
-    /* the session is local; even if the request fails, hide the panel */
-  }
-  state.rooms = [];
-  showLogin();
-  toast('Вы вышли из архива.');
-});
 
 refreshBtn.addEventListener('click', () => loadRooms());
 
@@ -389,9 +257,7 @@ roomList.addEventListener('click', (event) => {
     return;
   }
   const remove = event.target.closest('[data-delete-room]');
-  if (remove) {
-    deleteRoom(remove.getAttribute('data-delete-room'));
-  }
+  if (remove) deleteRoom(remove.getAttribute('data-delete-room'));
 });
 
 dialogBody.addEventListener('click', (event) => {
@@ -400,14 +266,15 @@ dialogBody.addEventListener('click', (event) => {
     deleteRoom(remove.getAttribute('data-delete-room'));
     return;
   }
-  const copy = event.target.closest('[data-copy-invite]');
-  if (copy) copyText(copy.getAttribute('data-copy-invite'));
+  if (event.target.closest('[data-export-room]')) exportRoom();
 });
 
 dialogClose.addEventListener('click', () => roomDialog.close());
-
 roomDialog.addEventListener('click', (event) => {
   if (event.target === roomDialog) roomDialog.close();
+});
+roomDialog.addEventListener('close', () => {
+  roomDialog.dataset.roomId = '';
 });
 
 document.querySelectorAll('[data-go-create]').forEach((button) => {
@@ -415,10 +282,10 @@ document.querySelectorAll('[data-go-create]').forEach((button) => {
     try {
       sessionStorage.setItem('santaBureau.openCreate', '1');
     } catch {
-      /* ignore storage errors */
+      /* ignore */
     }
-    window.location.href = '/#/';
+    window.location.href = `${new URL('./', location.href).href}#/`;
   });
 });
 
-checkSession();
+loadRooms();

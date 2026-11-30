@@ -1,7 +1,9 @@
 /* =========================================================
    БЮРО ТАЙНЫХ ДЕЛ — client
-   Vanilla JS, no dependencies
+   Vanilla JS, no dependencies. Static GitHub Pages edition.
    ========================================================= */
+
+import { localApi } from './local-store.js';
 
 const app = document.getElementById('app');
 const header = document.getElementById('header');
@@ -239,40 +241,12 @@ class ApiError extends Error {
   }
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  let response;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+async function api(path, options = {}) {
   try {
-    response = await fetch(path, {
-      method,
-      cache: 'no-store',
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    return await localApi(path, options);
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new ApiError('Бюро не ответило вовремя. Попробуйте ещё раз.', 0);
-    }
-    throw new ApiError('Не удалось связаться с бюро. Проверьте, что сервер запущен.', 0);
-  } finally {
-    clearTimeout(timeout);
+    throw new ApiError(error.message || 'Локальный архив не принял запрос.', error.status || 0);
   }
-  const raw = await response.text();
-  let data = {};
-  try {
-    data = raw ? JSON.parse(raw) : {};
-  } catch {
-    data = {};
-  }
-  if (!response.ok) {
-    throw new ApiError(data.error || 'Бюро не приняло запрос. Попробуйте ещё раз.', response.status);
-  }
-  return data;
 }
 
 function formError(form, message) {
@@ -759,7 +733,7 @@ function renderHome() {
               <span class="step-card__icon">${icons.users}</span>
             </div>
             <h3>Соберите соучастников</h3>
-            <p>Отправьте одну ссылку. Каждый добавляет имя и пожелания — без регистрации и лишних вопросов.</p>
+            <p>Добавьте имена и пожелания вручную. В статической версии данные остаются в браузере организатора.</p>
             <span class="step-card__tag">Коллеги и близкие</span>
           </article>
 
@@ -814,9 +788,9 @@ function renderHome() {
         <div class="create__intro" data-reveal>
           <div class="eyebrow"><span class="eyebrow__dot"></span> 03 / Регистрация дела</div>
           <h2>Завести<br><em>новогоднее дело</em></h2>
-          <p>Заполните форму — бюро заведёт дело, подготовит ссылку для участников и сохранит ключ организатора. Всё остальное сделает жеребьёвка.</p>
+          <p>Заполните форму — бюро заведёт дело и сохранит его в этом браузере. Участников добавите сразу после создания, а жеребьёвка соберёт конверты.</p>
           <ul class="create__list">
-            <li>Участники добавляются по одной ссылке — без аккаунтов и паролей.</li>
+            <li>Участники добавляются вручную — без аккаунтов и внешних сервисов.</li>
             <li>Каждый получает личный конверт с именем получателя.</li>
             <li>Пары не публикуются: даже организатор видит их только по желанию.</li>
           </ul>
@@ -884,7 +858,7 @@ function renderHome() {
               <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true"><path d="M2 8h13M10 3l5 5-5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
 
-            <p class="paper__foot">${icons.lock} Ссылка для участников и ключ организатора появятся сразу после создания.</p>
+            <p class="paper__foot">${icons.lock} Дело сохранится в этом браузере. Ссылки на конверты появятся после жеребьёвки.</p>
           </form>
         </div>
       </div>
@@ -908,11 +882,11 @@ function renderHome() {
           </details>
           <details class="faq__item">
             <summary><span class="faq__num">03</span> Что делать, если участник потерял ссылку?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Организатор открывает личный кабинет и копирует нужную ссылку из списка. Никакой регистрации и восстановления пароля — только ключ организатора.</div>
+            <div class="faq__answer">Организатор открывает «Мои дела» и копирует нужную ссылку из списка. Ссылка на конверт содержит назначение внутри себя — сервер для неё не нужен.</div>
           </details>
           <details class="faq__item">
             <summary><span class="faq__num">04</span> Нужна ли регистрация?<span class="faq__plus"></span></summary>
-            <div class="faq__answer">Нет. Участнику достаточно имени и пожеланий. Организатору — заполнить короткую форму. Все данные хранятся на этом сервере, без внешних сервисов.</div>
+            <div class="faq__answer">Нет. Организатор вводит имена и пожелания в своём браузере. Участнику достаточно открыть личную ссылку на конверт. Внешние сервисы и аккаунты не нужны.</div>
           </details>
         </div>
       </div>
@@ -1064,7 +1038,7 @@ function openMyCases(activeTab = 'org') {
     <div class="modal__tabs-body">
       <div class="case-list">${rows}</div>
     </div>
-    <div class="modal__note">Ссылки и ключи хранятся только в этом браузере. Не отправляйте ключ организатора участникам.</div>
+    <div class="modal__note">Все дела и ссылки хранятся только в этом браузере. Скачайте JSON дела, если хотите сохранить резервную копию.</div>
     <div class="modal__actions">
       <button class="btn btn--gold" type="button" data-close-modal data-my-create>Новое дело ${icons.arrow}</button>
       <button class="btn btn--ghost" type="button" data-close-modal>Закрыть</button>
@@ -1091,7 +1065,7 @@ function openAddParticipantModal() {
   openModal(`
     <span class="modal__eyebrow">Новый соучастник</span>
     <h2 class="modal__title">Добавить <em>в дело</em></h2>
-    <p class="modal__text">Бюро создаст участнику личную ссылку. Передайте её адресату — и можно не опасаться за интригу.</p>
+    <p class="modal__text">После жеребьёвки у участника появится личная ссылка на конверт. До этого имя и пожелания хранятся только в вашем браузере.</p>
     <form class="modal__form" id="addForm" novalidate>
       <div class="field field--dark">
         <label for="addName">Имя <em>обязательно</em></label>
@@ -1121,7 +1095,7 @@ function confirmDraw(redraw) {
     <span class="modal__eyebrow">${redraw ? 'Повторная экспертиза' : 'Жеребьёвка'}</span>
     <h2 class="modal__title">${redraw ? 'Перетасовать <em>конверты?</em>' : 'Запустить <em>жеребьёвку?</em>'}</h2>
     <p class="modal__text">В деле ${participants.length} ${plural(participants.length, ['соучастник', 'соучастника', 'соучастников'])}. Бюро перемешает конверты и назначит каждому получателя. Никто не увидит чужую пару.</p>
-    ${redraw ? '<p class="modal__note">Старые назначения будут аннулированы. Ссылки участников останутся прежними.</p>' : '<p class="modal__note">После жеребьёвки добавлять новых участников нельзя. Передумать и начать заново можно в любой момент.</p>'}
+    ${redraw ? '<p class="modal__note">Старые назначения и ссылки будут аннулированы. После перетасовки появятся новые ссылки.</p>' : '<p class="modal__note">После жеребьёвки добавлять новых участников нельзя. Передумать и начать заново можно в любой момент.</p>'}
     <div class="modal__actions">
       <button class="btn btn--gold" type="button" data-do-draw>${redraw ? 'Перетасовать' : 'Провести жеребьёвку'} ${icons.spark}</button>
       <button class="btn btn--ghost" type="button" data-close-modal>Пока нет</button>
@@ -1146,7 +1120,7 @@ function confirmReopen() {
   openModal(`
     <span class="modal__eyebrow">Новый круг</span>
     <h2 class="modal__title">Вернуться <em>к набору?</em></h2>
-    <p class="modal__text">Все назначения будут аннулированы, а дело снова откроется для новых участников. Личные ссылки останутся действительными — но конверты станут пустыми до новой жеребьёвки.</p>
+    <p class="modal__text">Все назначения будут аннулированы, а дело снова откроется для новых участников. Старые ссылки на конверты перестанут работать — новые появятся после следующей жеребьёвки.</p>
     <div class="modal__actions">
       <button class="btn btn--red" type="button" data-do-reopen>Аннулировать жеребьёвку</button>
       <button class="btn btn--ghost" type="button" data-close-modal>Оставить как есть</button>
@@ -1185,18 +1159,11 @@ async function renderDashboardRoute(id, key, seq) {
   const candidates = [];
   if (key) candidates.push(key);
   if (stored?.adminKey && stored.adminKey !== key) candidates.push(stored.adminKey);
-
-  if (!candidates.length) {
-    renderLoading('Бюро ищет ключ организатора…');
-    await new Promise((resolve) => setTimeout(resolve, 140));
-    if (seq !== renderSeq) return;
-    renderAdminGate(id);
-    return;
-  }
+  if (!candidates.length) candidates.push('');
 
   renderLoading('Бюро открывает дело…');
   let data = null;
-  let usedKey = null;
+  let usedKey = key || stored?.adminKey || '';
   let lastError = null;
 
   for (const candidate of candidates) {
@@ -1208,14 +1175,14 @@ async function renderDashboardRoute(id, key, seq) {
       lastError = error;
       if (error.status === 404) {
         if (seq !== renderSeq) return;
-        renderErrorPage(404, 'Дело не найдено', 'Возможно, архив почистили или в ссылке ошибка. Попробуйте открыть дело из списка «Мои дела».', [
+        renderErrorPage(404, 'Дело не найдено в этом браузере', 'Локальный архив хранится только здесь. Если дело создавали на другом устройстве, откройте его там или используйте ссылки на конверты.', [
           { label: 'Мои дела', href: '#/', primary: true },
         ]);
         return;
       }
       if (error.status !== 401 && error.status !== 403) {
         if (seq !== renderSeq) return;
-        renderErrorPage(500, 'Бюро не отвечает', error.message || 'Не удалось открыть дело. Попробуйте ещё раз.', [
+        renderErrorPage(500, 'Не удалось открыть дело', error.message || 'Попробуйте ещё раз.', [
           { label: 'На главную', href: '#/', primary: true },
         ]);
         return;
@@ -1225,7 +1192,9 @@ async function renderDashboardRoute(id, key, seq) {
 
   if (seq !== renderSeq) return;
   if (!data) {
-    renderAdminGate(id, lastError?.status === 403 ? lastError.message : 'Ключ организатора не подошёл.');
+    renderErrorPage(404, 'Дело не найдено в этом браузере', lastError?.message || 'Локальный архив пуст или ссылка устарела.', [
+      { label: 'Мои дела', href: '#/', primary: true },
+    ]);
     return;
   }
 
@@ -1240,7 +1209,7 @@ async function renderDashboardRoute(id, key, seq) {
     date: data.room.date,
   });
 
-  if (key !== usedKey) {
+  if (usedKey && key !== usedKey) {
     try {
       history.replaceState(null, '', `#/dashboard/${encodeURIComponent(id)}?key=${encodeURIComponent(usedKey)}`);
     } catch {
@@ -1290,12 +1259,8 @@ function renderDashboardView(data, key) {
 
   document.title = `${room.title} — дело № ${room.code}`;
   const isDrawn = room.state === 'drawn';
-  const invite = inviteLink(room.code);
-  const allLinksKey = copyKey(allGiftLinks(participants));
-  const inviteKey = copyKey(invite);
-  const adminKeyCopy = copyKey(key);
+  const allLinksKey = isDrawn ? copyKey(allGiftLinks(participants)) : '';
   const progress = isDrawn ? 100 : Math.min(100, Math.round((participants.length / 3) * 100));
-  const maskedKey = `${key.slice(0, 5)}••••••${key.slice(-4)}`;
   const special = room.specialGroup || {};
   const specialBlocked = Boolean(special.active && participants.length === 4);
   let specialNote = '';
@@ -1328,7 +1293,7 @@ function renderDashboardView(data, key) {
               </div>
               <div class="person__actions">
                 ${participant.wishlist ? `<button class="icon-btn" type="button" data-view-wish="${participant.id}" aria-label="Показать пожелания ${esc(participant.name)}" title="Пожелания">${icons.eye}</button>` : ''}
-                <button class="icon-btn" type="button" data-copy-key="${copyKey(giftLink(participant.token))}" aria-label="Скопировать ссылку ${esc(participant.name)}" title="Скопировать личную ссылку">${icons.copy}</button>
+                ${isDrawn && participant.token ? `<button class="icon-btn" type="button" data-copy-key="${copyKey(giftLink(participant.token))}" aria-label="Скопировать ссылку ${esc(participant.name)}" title="Скопировать личную ссылку">${icons.copy}</button>` : ''}
                 ${room.state === 'open'
                   ? `<button class="icon-btn icon-btn--danger" type="button" data-remove-participant="${participant.id}" aria-label="Убрать ${esc(participant.name)}" title="Убрать из дела">${icons.trash}</button>`
                   : ''}
@@ -1338,8 +1303,8 @@ function renderDashboardView(data, key) {
         .join('')
     : `<li class="people-empty">
         <div class="people-empty__mark">${icons.users}</div>
-        <p>В деле пока никого. Отправьте ссылку соучастникам<br>или добавьте первого вручную.</p>
-        <button class="copy-btn" type="button" data-copy-key="${inviteKey}">${icons.link} Скопировать приглашение</button>
+        <p>В деле пока никого. Добавьте первого соучастника<br>с именем и пожеланиями.</p>
+        <button class="copy-btn" type="button" data-add-participant>${icons.plus} Добавить участника</button>
       </li>`;
 
   const drawSteps = `
@@ -1384,10 +1349,10 @@ function renderDashboardView(data, key) {
         ${drawSteps}
         ${specialNote}
         ${participants.length < 3
-          ? `<p class="draw-card__hint">До жеребьёвки не хватает <strong>${3 - participants.length}</strong> ${plural(3 - participants.length, ['соучастника', 'соучастников', 'соучастников'])}. Отправьте приглашение или добавьте участников вручную.</p>`
+          ? `<p class="draw-card__hint">До жеребьёвки не хватает <strong>${3 - participants.length}</strong> ${plural(3 - participants.length, ['соучастника', 'соучастников', 'соучастников'])}. Добавьте участников вручную.</p>`
           : specialBlocked
             ? `<p class="draw-card__hint"><strong>Нужен ещё один участник.</strong> Тройка спецправила закрыта, а оставшемуся человеку нельзя дарить самому себе. Добавьте пятого участника.</p>`
-            : `<p class="draw-card__hint"><strong>Всё готово.</strong> После жеребьёвки состав участников фиксируется, но ссылки останутся прежними.</p>`}
+            : `<p class="draw-card__hint"><strong>Всё готово.</strong> После жеребьёвки состав фиксируется, а для каждого участника появится личная ссылка.</p>`}
         <button class="btn btn--gold" type="button" data-draw ${participants.length < 3 || specialBlocked ? 'disabled' : ''}>Провести жеребьёвку ${icons.spark}</button>
         <p class="draw-card__hint" style="margin-bottom: 0">Это действие не отправляет уведомлений. Участники узнают свои пары только по личным ссылкам.</p>
       </div>`;
@@ -1412,8 +1377,7 @@ function renderDashboardView(data, key) {
             </div>
           </div>
           <div class="case-head__actions">
-            <button class="btn btn--ghost btn--small" type="button" data-copy-key="${inviteKey}">${icons.link} Ссылка для участников</button>
-            <a class="btn btn--ghost btn--small" href="#/join/${esc(room.code)}" target="_blank" rel="noopener">Открыть приглашение ${icons.arrowUp}</a>
+            <span class="local-mode-pill">${icons.lock} Локальный режим</span>
           </div>
         </header>
 
@@ -1422,21 +1386,17 @@ function renderDashboardView(data, key) {
             <div class="panel__head">
               <div>
                 <h2>Соучастники <span>${participants.length}</span></h2>
-                <p class="panel__sub">Личные ссылки — единственный ключ к конвертам.</p>
+                <p class="panel__sub">Данные дела хранятся только в этом браузере.</p>
               </div>
               <div class="panel__actions">
                 ${room.state === 'open' ? `<button class="panel__link panel__link--add" type="button" data-add-participant>${icons.plus} Добавить</button>` : ''}
-                <button class="panel__link" type="button" data-copy-key="${allLinksKey}">Скопировать все</button>
+                ${isDrawn ? `<button class="panel__link" type="button" data-copy-key="${allLinksKey}">Скопировать все</button>` : ''}
               </div>
             </div>
 
-            <div class="invite-strip">
-              <span class="invite-strip__icon">${icons.link}</span>
-              <div class="invite-strip__body">
-                <span class="invite-strip__label">Ссылка для приглашения</span>
-                <span class="invite-strip__code" title="${esc(invite)}">${esc(invite)}</span>
-              </div>
-              <button class="copy-btn" type="button" data-copy-key="${inviteKey}">${icons.copy} Копировать</button>
+            <div class="local-mode-note">
+              <span class="local-mode-note__mark">${icons.lock}</span>
+              <p><strong>Добавьте всех участников вручную.</strong> В статической версии нет общей базы: имена и пожелания вводит организатор.</p>
             </div>
 
             <ol class="people">${peopleHtml}</ol>
@@ -1450,12 +1410,10 @@ function renderDashboardView(data, key) {
               <div class="detail-row"><span>Дата вручения</span><b>${esc(formatDate(room.date))}</b></div>
               <div class="detail-row"><span>Бюджет</span><b>${esc(room.budget || 'Без ограничений')}</b></div>
               <div class="detail-row"><span>Код дела</span><b>${esc(room.code)}</b></div>
-              <p class="details-note" style="margin-top: 15px">Ключ организатора даёт полный доступ к управлению. Не отправляйте его участникам.</p>
-              <div class="key-box">
-                <code>${esc(maskedKey)}</code>
-                <button class="icon-btn" type="button" data-copy-key="${adminKeyCopy}" aria-label="Скопировать ключ организатора">${icons.copy}</button>
-              </div>
-              <p class="details-note">Ключ сохранён в этом браузере. Для доступа с другого устройства скопируйте его заранее.</p>
+              <div class="detail-row"><span>Хранение</span><b>Этот браузер</b></div>
+              <p class="details-note" style="margin-top: 15px">Ссылки на конверты содержат назначение внутри себя — сервер не нужен. Не отправляйте чужую ссылку.</p>
+              <button class="btn btn--ghost btn--small" type="button" data-export-room style="width:100%; margin-top: 12px">Скачать JSON дела</button>
+              <p class="details-note">Сохраните резервную копию, если браузер может быть очищен.</p>
             </div>
           </aside>
         </div>
@@ -1464,6 +1422,28 @@ function renderDashboardView(data, key) {
 
   window.scrollTo({ top: 0, behavior: 'auto' });
   initReveals();
+}
+
+function exportCurrentRoom() {
+  const data = state.currentDashboard;
+  if (!data?.room) return;
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    app: 'santa-bureau',
+    version: 1,
+    room: data.room,
+    participants: data.participants,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `santa-bureau-${data.room.code}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Резервная копия дела скачана.');
 }
 
 async function refreshDashboard() {
@@ -1547,39 +1527,27 @@ async function performReopen() {
    join
    ========================================================= */
 
-async function renderJoinRoute(code, seq) {
-  if (!code) {
-    renderErrorPage(404, 'Приглашение не найдено', 'В ссылке нет кода дела. Попросите организатора прислать её ещё раз.', [
-      { label: 'На главную', href: '#/', primary: true },
-    ]);
-    return;
-  }
-  renderLoading('Бюро проверяет приглашение…');
-  try {
-    const data = await api(`/api/invite/${encodeURIComponent(code)}`);
-    if (seq !== renderSeq) return;
-    state.currentJoin = { room: data.room, participants: data.participants || [] };
-    if (data.room.state !== 'open') {
-      renderJoinClosed(data.room, 'Жеребьёвка уже прошла');
-      return;
-    }
-    if (data.room.participantCount >= 50) {
-      renderJoinClosed(data.room, 'В деле уже максимум участников');
-      return;
-    }
-    renderJoinView(data.room, data.participants || []);
-  } catch (error) {
-    if (seq !== renderSeq) return;
-    if (error.status === 404) {
-      renderErrorPage(404, 'Приглашение не найдено', 'Возможно, в ссылке потерялась улика. Попросите организатора прислать её заново.', [
-        { label: 'На главную', href: '#/', primary: true },
-      ]);
-    } else {
-      renderErrorPage(500, 'Бюро не отвечает', error.message, [
-        { label: 'Попробовать снова', href: location.hash, primary: true },
-      ]);
-    }
-  }
+function renderJoinRoute() {
+  document.title = 'Приглашения отключены — Бюро тайных дел';
+  app.innerHTML = `
+    <section class="page">
+      <div class="page__glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="crumbs"><a href="#/">Главная</a><span>/</span><span>Приглашение</span></div>
+        <div class="join__closed">
+          <span class="seal" aria-hidden="true">S<small>2027</small></span>
+          <span class="eyebrow">Статическая версия · GitHub Pages</span>
+          <h1>Онлайн-приглашения<br>отключены</h1>
+          <p>В этой версии нет общей базы и сервера. Организатор добавляет всех участников вручную в своём браузере, а после жеребьёвки выдаёт каждому персональную ссылку на конверт.</p>
+          <p class="fine" style="max-width: 430px; margin: 14px auto 0">Если вы участник — попросите организатора прислать личную ссылку на конверт. Если вы организатор — откройте «Мои дела».</p>
+          <div class="join__closed-actions">
+            <a class="btn btn--gold" href="#/">На главную ${icons.arrow}</a>
+            <button class="btn btn--ghost" type="button" data-open-my>Мои дела</button>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function renderJoinView(room, participants) {
@@ -1827,7 +1795,7 @@ function renderGiftIntro(data) {
               <span class="wax-seal" aria-hidden="true">S<small>2027</small></span>
             </button>
 
-            <p class="fine">${icons.lock} Кроме вас, это имя не увидит никто. Организатор видит только техническую ссылку.</p>
+            <p class="fine">${icons.lock} Ссылка содержит имя получателя внутри себя — не пересылайте её никому.</p>
           </div>
 
           <div id="assignmentMount" aria-live="polite"></div>
@@ -2046,7 +2014,7 @@ async function handleAddSubmit(form) {
     });
     closeModal();
     await refreshDashboard();
-    toast(`${name} добавлен(а) в дело. Личная ссылка — в списке.`);
+    toast(`${name} добавлен(а) в дело. Ссылка появится после жеребьёвки.`);
   } catch (error) {
     formError(form, error.message);
     setLoading(button, false);
@@ -2165,6 +2133,13 @@ function handleGlobalClick(event) {
   if (refreshGift) {
     event.preventDefault();
     renderRoute();
+    return;
+  }
+
+  const exportRoom = event.target.closest('[data-export-room]');
+  if (exportRoom) {
+    event.preventDefault();
+    exportCurrentRoom();
     return;
   }
 
