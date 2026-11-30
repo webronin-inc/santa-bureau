@@ -590,19 +590,27 @@ async function handle(req) {
   throw new ApiError(404, 'Маршрут не найден.');
 }
 
+let mutationQueue = Promise.resolve();
+
 export default async function handler(req) {
-  try {
-    return await handle(req);
-  } catch (error) {
-    const status = error instanceof ApiError
-      ? error.status
-      : (Number.isInteger(error?.status) ? error.status : 500);
-    if (status >= 500) console.error(error);
-    const message = status === 503
-      ? error.message
-      : (status >= 500 ? 'Внутренняя ошибка сервера.' : error.message);
-    return json({ error: message }, status);
-  }
+  const run = async () => {
+    try {
+      return await handle(req);
+    } catch (error) {
+      const status = error instanceof ApiError
+        ? error.status
+        : (Number.isInteger(error?.status) ? error.status : 500);
+      if (status >= 500) console.error(error);
+      const message = status === 503
+        ? error.message
+        : (status >= 500 ? 'Внутренняя ошибка сервера.' : error.message);
+      return json({ error: message }, status);
+    }
+  };
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return run();
+  const task = mutationQueue.then(run, run);
+  mutationQueue = task.catch(() => {});
+  return task;
 }
 
 export const config = {
