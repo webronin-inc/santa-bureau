@@ -74,6 +74,14 @@ try {
   assert.equal(created.response.status, 201);
   const eventId = created.data.event.id;
 
+  const emptyJoin = await handler(new Request(`http://localhost/api/events/${eventId}/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'santa-bureau', Cookie: cookies[0] },
+    body: JSON.stringify({ wishlist: '   ' }),
+  }));
+  assert.equal(emptyJoin.status, 422);
+  console.log('✓ пустые пожелания не пропускаются');
+
   for (let i = 0; i < cookies.length; i += 1) {
     const request = await handler(new Request(`http://localhost/api/events/${eventId}/join`, {
       method: 'POST',

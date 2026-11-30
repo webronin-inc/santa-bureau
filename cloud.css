@@ -407,6 +407,21 @@
   grid-template-columns: 1fr 1fr;
 }
 
+.account-connection-title {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.account-connection-text {
+  margin: 8px 0 16px;
+  font-size: 10px;
+  line-height: 1.65;
+  color: rgba(26, 23, 17, 0.62);
+}
+
 .account-cabinet__head {
   display: flex;
   align-items: flex-end;

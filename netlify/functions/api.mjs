@@ -500,12 +500,16 @@ async function handle(req) {
     if (event.participants.length >= 50) throw new ApiError(409, 'В событии уже максимум участников.');
     if (event.participants.some((p) => p.userId === user.id)) throw new ApiError(409, 'Вы уже участвуете в этом событии.');
     const body = await readBody(req);
+    const wishlist = clean(body.wishlist, 1200);
+    if (wishlist.length < 2) {
+      throw new ApiError(422, 'Добавьте хотя бы одно пожелание, чтобы вступить в дело.');
+    }
     event.participants.push({
       userId: user.id,
       surname: user.surname,
       firstName: user.firstName,
       name: user.fullName,
-      wishlist: clean(body.wishlist, 1200),
+      wishlist,
       joinedAt: new Date().toISOString(),
       recipientUserId: null,
       revealedAt: null,
@@ -534,7 +538,9 @@ async function handle(req) {
     if (!participant) throw new ApiError(403, 'Вы не участвуете в событии.');
     if (event.state !== 'open') throw new ApiError(409, 'После жеребьёвки пожелания менять нельзя.');
     const body = await readBody(req);
-    participant.wishlist = clean(body.wishlist, 1200);
+    const wishlist = clean(body.wishlist, 1200);
+    if (wishlist.length < 2) throw new ApiError(422, 'Пожелания не могут быть пустыми.');
+    participant.wishlist = wishlist;
     await saveDb(db);
     return json({ ok: true });
   }

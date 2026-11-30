@@ -26,24 +26,43 @@ function plural(n, forms) {
   return forms[2];
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetch(path, {
-    method,
-    credentials: 'same-origin',
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'santa-bureau',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || 'Не удалось выполнить запрос.');
-    error.status = response.status;
-    throw error;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isTransient(error) {
+  return !error.status || [404, 408, 429, 502, 503, 504].includes(error.status);
+}
+
+async function api(path, { method = 'GET', body, attempts = 3 } = {}) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(path, {
+        method,
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'santa-bureau',
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || 'Не удалось выполнить запрос.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1 && isTransient(error)) {
+        await sleep(700 * (attempt + 1));
+        continue;
+      }
+      throw error;
+    }
   }
-  return data;
+  throw lastError;
 }
 
 function updateHeader() {
@@ -125,7 +144,7 @@ function openJoinDialog(eventId) {
       <form class="cloud-form" method="dialog">
         <label class="field field--dark">
           <span>Ваши пожелания</span>
-          <textarea name="wishlist" maxlength="1200" rows="4" placeholder="Книги, кофе, странные настольные игры…"></textarea>
+          <textarea name="wishlist" maxlength="1200" minlength="2" rows="4" placeholder="Книги, кофе, странные настольные игры…" required></textarea>
         </label>
         <p class="form-error" role="alert"></p>
         <div class="cloud-dialog__actions">
@@ -147,12 +166,19 @@ function openJoinDialog(eventId) {
     const form = event.currentTarget;
     const error = form.querySelector('.form-error');
     const button = form.querySelector('button[type="submit"]');
+    const wishlist = form.elements.wishlist.value.trim();
+    if (wishlist.length < 2) {
+      error.textContent = 'Добавьте хотя бы одно пожелание, чтобы вступить в дело.';
+      error.classList.add('is-visible');
+      form.elements.wishlist.focus();
+      return;
+    }
     button.disabled = true;
     error.classList.remove('is-visible');
     try {
       await api(`/api/events/${encodeURIComponent(eventId)}/join`, {
         method: 'POST',
-        body: { wishlist: form.elements.wishlist.value },
+        body: { wishlist },
       });
       close();
       await refresh();
@@ -167,8 +193,8 @@ function openJoinDialog(eventId) {
 
 async function refresh() {
   const [session, list] = await Promise.all([
-    api('/api/auth/session'),
-    api('/api/events'),
+    api('/api/auth/session', { attempts: 6 }),
+    api('/api/events', { attempts: 6 }),
   ]);
   currentUser = session.user;
   events = list.events || [];

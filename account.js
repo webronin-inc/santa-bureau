@@ -3,6 +3,9 @@
 const root = document.getElementById('accountApp');
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
+let cabinetData = null;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => escMap[char]);
@@ -36,24 +39,41 @@ function safeNext() {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : '';
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetch(path, {
-    method,
-    credentials: 'same-origin',
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'santa-bureau',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || 'Не удалось выполнить запрос.');
-    error.status = response.status;
-    throw error;
+function isTransient(error) {
+  return !error.status || [404, 408, 429, 502, 503, 504].includes(error.status);
+}
+
+async function api(path, { method = 'GET', body, attempts = 3 } = {}) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(path, {
+        method,
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'santa-bureau',
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || 'Не удалось выполнить запрос.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1 && isTransient(error)) {
+        await sleep(700 * (attempt + 1));
+        continue;
+      }
+      throw error;
+    }
   }
-  return data;
+  throw lastError;
 }
 
 function renderAuth(active = 'login') {
@@ -228,6 +248,7 @@ function renderEventCard(event) {
 }
 
 function renderCabinet(data) {
+  cabinetData = data;
   const user = data.user;
   const events = data.events || [];
   root.innerHTML = `
@@ -294,14 +315,23 @@ function renderCabinet(data) {
 
   root.querySelectorAll('[data-reveal]').forEach((button) => {
     button.addEventListener('click', async () => {
+      const eventId = button.getAttribute('data-reveal');
       button.disabled = true;
+      button.textContent = 'Вскрываем…';
       try {
-        await api(`/api/me/events/${encodeURIComponent(button.getAttribute('data-reveal'))}/reveal`, { method: 'POST' });
-        await loadCabinet();
+        const result = await api(`/api/me/events/${encodeURIComponent(eventId)}/reveal`, { method: 'POST' });
+        const event = cabinetData?.events?.find((item) => item.id === eventId);
+        if (event) {
+          event.envelope = { ready: true, revealed: true, recipient: result.recipient };
+          renderCabinet(cabinetData);
+        } else {
+          await loadCabinet();
+        }
         toast('Конверт вскрыт. Только никому.');
       } catch (error) {
         toast(error.message);
         button.disabled = false;
+        button.textContent = 'Вскрыть конверт';
       }
     });
   });
@@ -364,20 +394,49 @@ function renderCabinet(data) {
 }
 
 async function loadCabinet() {
-  const data = await api('/api/me');
+  const data = await api('/api/me', { attempts: 6 });
   renderCabinet(data);
 }
 
+function renderConnectionError(message) {
+  root.innerHTML = `
+    <section class="account-auth container">
+      <div class="account-auth__intro">
+        <div class="eyebrow"><span class="eyebrow__dot"></span> Личный кабинет</div>
+        <h1>Кабинет<br><em>просыпается</em></h1>
+        <p>Сервер отвечает не сразу после простоя. Ваша сессия сохранена — это не выход из аккаунта.</p>
+        <div class="account-benefits">
+          <span>${'✦'} Не нужно вводить пароль заново</span>
+          <span>${'✦'} Подождите пару секунд и повторите</span>
+        </div>
+      </div>
+      <div class="paper account-auth__paper">
+        <div class="paper__top"><span>Связь с бюро</span><span class="paper__stamp">Ожидание</span></div>
+        <h2 class="account-connection-title">Не удалось загрузить кабинет</h2>
+        <p class="account-connection-text">${esc(message || 'Сервер ещё запускается.')}</p>
+        <button class="paper__submit" type="button" data-retry>Попробовать снова</button>
+      </div>
+    </section>`;
+  root.querySelector('[data-retry]').addEventListener('click', () => init());
+}
+
 async function init() {
+  root.innerHTML = '<div class="cloud-loading"><span></span> Проверяем сессию…</div>';
+  let session;
   try {
-    const session = await api('/api/auth/session');
-    if (session.user) {
-      await loadCabinet();
-    } else {
-      renderAuth('login');
-    }
-  } catch {
+    session = await api('/api/auth/session', { attempts: 8 });
+  } catch (error) {
+    renderConnectionError(error.message);
+    return;
+  }
+  if (!session.user) {
     renderAuth('login');
+    return;
+  }
+  try {
+    await loadCabinet();
+  } catch (error) {
+    renderConnectionError(error.message);
   }
 }
 

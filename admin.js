@@ -41,24 +41,43 @@ function formatDateTime(iso) {
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetch(path, {
-    method,
-    credentials: 'same-origin',
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'santa-bureau',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || 'Запрос не выполнен.');
-    error.status = response.status;
-    throw error;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isTransient(error) {
+  return !error.status || [404, 408, 429, 502, 503, 504].includes(error.status);
+}
+
+async function api(path, { method = 'GET', body, attempts = 3 } = {}) {
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(path, {
+        method,
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'santa-bureau',
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || 'Запрос не выполнен.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1 && isTransient(error)) {
+        await sleep(700 * (attempt + 1));
+        continue;
+      }
+      throw error;
+    }
   }
-  return data;
+  throw lastError;
 }
 
 function showLogin() {
@@ -322,7 +341,7 @@ document.querySelectorAll('[data-close-password]').forEach((button) => {
 
 (async () => {
   try {
-    const session = await api('/api/admin/session');
+    const session = await api('/api/admin/session', { attempts: 8 });
     if (session.admin) {
       showPanel();
       await loadOverview();
