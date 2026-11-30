@@ -1,0 +1,339 @@
+/* =========================================================
+   Readability overrides: минимальный размер мелкого текста
+   Подключается после styles.css / cloud.css / admin.css
+   ========================================================= */
+
+:root {
+  --read-xs: 10px;
+  --read-sm: 12px;
+  --read-md: 13px;
+  --read-lg: 14px;
+}
+
+/* ---------- общие мелкие подписи ---------- */
+
+.eyebrow,
+.cloud-dialog__eyebrow,
+.account-profile__label,
+.account-envelope__label,
+.paper__stamp,
+.form-error {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.12em;
+}
+
+.paper__foot,
+.paper__lead,
+.admin-login__lead,
+.account-connection-text,
+.form-note {
+  font-size: var(--read-sm) !important;
+  line-height: 1.6 !important;
+}
+
+.field > label,
+.field > span,
+.field > small,
+.field > em {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.1em;
+}
+
+.field input,
+.field textarea,
+.field select {
+  font-size: var(--read-lg) !important;
+  line-height: 1.5 !important;
+}
+
+.btn--small {
+  font-size: var(--read-sm) !important;
+  min-height: 42px;
+}
+
+/* ---------- главная ---------- */
+
+.hero__lede {
+  font-size: 14px !important;
+  line-height: 1.72 !important;
+}
+
+.hero__fact span,
+.hero__fact strong {
+  font-size: var(--read-xs) !important;
+}
+
+.hero__fact strong {
+  font-size: 18px !important;
+}
+
+.countdown__label,
+.countdown__time {
+  font-size: var(--read-xs) !important;
+}
+
+.ticker__item,
+.ticker__item span,
+.ticker__label {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.1em !important;
+}
+
+.section-head__aside {
+  font-size: var(--read-sm) !important;
+  line-height: 1.65 !important;
+}
+
+.step-card p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.62 !important;
+}
+
+.step-card__tag {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.12em !important;
+}
+
+.story p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.7 !important;
+}
+
+.story__stats span,
+.story__stats small {
+  font-size: var(--read-xs) !important;
+}
+
+.faq__item summary {
+  font-size: 13px !important;
+}
+
+.faq__answer {
+  font-size: var(--read-sm) !important;
+  line-height: 1.68 !important;
+}
+
+.final p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.65 !important;
+}
+
+.footer,
+.footer p,
+.footer a,
+.footer button,
+.footer small,
+.footer__fine,
+.footer__nav button,
+.footer__nav a {
+  font-size: var(--read-xs) !important;
+}
+
+.footer__fine,
+.footer__bottom {
+  font-size: 10px !important;
+}
+
+/* ---------- карточки событий ---------- */
+
+.cloud-badge,
+.admin-status {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.1em !important;
+}
+
+.cloud-event__code,
+.account-event__code,
+.admin-event__code {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.08em !important;
+}
+
+.cloud-event__message {
+  font-size: var(--read-lg) !important;
+  line-height: 1.6 !important;
+}
+
+.cloud-event__meta,
+.account-event__meta,
+.admin-event__meta {
+  font-size: var(--read-sm) !important;
+  line-height: 1.5 !important;
+}
+
+.cloud-event__people,
+.cloud-event__people span {
+  font-size: var(--read-sm) !important;
+}
+
+.cloud-event .btn,
+.cloud-event .btn--small {
+  font-size: var(--read-sm) !important;
+}
+
+.avatar {
+  font-size: 12px !important;
+}
+
+/* ---------- личный кабинет ---------- */
+
+.account-auth__intro > p {
+  font-size: var(--read-md) !important;
+  line-height: 1.7 !important;
+}
+
+.account-benefits,
+.account-benefits span {
+  font-size: var(--read-sm) !important;
+  line-height: 1.55 !important;
+}
+
+.account-tab,
+.account-inline-link {
+  font-size: var(--read-sm) !important;
+}
+
+.account-cabinet__head p {
+  font-size: var(--read-md) !important;
+  line-height: 1.65 !important;
+}
+
+.account-section-head p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.5 !important;
+}
+
+.account-event__message {
+  font-size: var(--read-md) !important;
+  line-height: 1.65 !important;
+}
+
+.account-event .btn,
+.account-event .btn--small,
+.account-event__actions .btn {
+  font-size: var(--read-sm) !important;
+}
+
+.account-event__actions .btn,
+.account-envelope__body .btn {
+  min-height: 42px;
+}
+
+.account-envelope__body strong {
+  font-size: 25px !important;
+}
+
+.account-envelope__body p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.6 !important;
+}
+
+.account-profile strong {
+  font-size: 24px !important;
+}
+
+.account-profile span:not(.account-profile__label) {
+  font-size: 11px !important;
+  line-height: 1.5;
+}
+
+.account-password h3 {
+  font-size: 21px !important;
+}
+
+.account-password .field label {
+  font-size: var(--read-xs) !important;
+}
+
+.account-empty p,
+.cloud-empty p {
+  font-size: var(--read-sm) !important;
+  line-height: 1.65 !important;
+}
+
+.cloud-loading {
+  font-size: 18px !important;
+}
+
+/* ---------- админка ---------- */
+
+.admin-titlebar p,
+.admin-login__lead {
+  font-size: var(--read-md) !important;
+  line-height: 1.6 !important;
+}
+
+.admin-stat__label,
+.admin-stat small {
+  font-size: var(--read-xs) !important;
+  letter-spacing: 0.08em !important;
+}
+
+.admin-event__meta {
+  font-size: var(--read-sm) !important;
+}
+
+.admin-event__details summary {
+  font-size: 11px !important;
+}
+
+.admin-event__people {
+  font-size: var(--read-sm) !important;
+}
+
+.admin-event__people strong,
+.admin-event__people span,
+.admin-event__people em {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+
+.admin-event__people em {
+  font-size: 12px !important;
+}
+
+.admin-event .btn,
+.admin-event__actions .btn {
+  font-size: 11px !important;
+  min-height: 38px;
+}
+
+.admin-user__body strong {
+  font-size: 12px !important;
+}
+
+.admin-user__body span,
+.admin-user__reset {
+  font-size: 10px !important;
+}
+
+.admin-user__avatar {
+  font-size: 13px !important;
+}
+
+.admin-event__empty {
+  font-size: 11px !important;
+}
+
+/* ---------- мобильные поправки ---------- */
+
+@media (max-width: 700px) {
+  .cloud-event__message,
+  .account-event__message {
+    font-size: 13px !important;
+  }
+
+  .step-card p,
+  .story p,
+  .faq__answer {
+    font-size: 12px !important;
+  }
+
+  .account-cabinet__actions .btn {
+    font-size: 11px !important;
+  }
+
+  .footer__nav {
+    gap: 12px !important;
+  }
+}
