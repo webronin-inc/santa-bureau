@@ -394,7 +394,7 @@ function renderCabinet(data) {
 }
 
 async function loadCabinet() {
-  const data = await api('/api/me', { attempts: 6 });
+  const data = await api('/api/me', { attempts: 8 });
   renderCabinet(data);
 }
 
@@ -424,7 +424,7 @@ async function init() {
   root.innerHTML = '<div class="cloud-loading"><span></span> Проверяем сессию…</div>';
   let session;
   try {
-    session = await api('/api/auth/session', { attempts: 8 });
+    session = await api('/api/auth/session', { attempts: 10 });
   } catch (error) {
     renderConnectionError(error.message);
     return;

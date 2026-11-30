@@ -341,7 +341,7 @@ document.querySelectorAll('[data-close-password]').forEach((button) => {
 
 (async () => {
   try {
-    const session = await api('/api/admin/session', { attempts: 8 });
+    const session = await api('/api/admin/session', { attempts: 10 });
     if (session.admin) {
       showPanel();
       await loadOverview();

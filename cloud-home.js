@@ -180,6 +180,12 @@ function openJoinDialog(eventId) {
         method: 'POST',
         body: { wishlist },
       });
+      const joinedEvent = events.find((item) => item.id === eventId);
+      if (joinedEvent) {
+        joinedEvent.joined = true;
+        joinedEvent.participantCount += 1;
+        renderEvents();
+      }
       close();
       await refresh();
       window.showToast?.('Вы в деле. Конверт появится после жеребьёвки.');
@@ -193,8 +199,8 @@ function openJoinDialog(eventId) {
 
 async function refresh() {
   const [session, list] = await Promise.all([
-    api('/api/auth/session', { attempts: 6 }),
-    api('/api/events', { attempts: 6 }),
+    api('/api/auth/session', { attempts: 8 }),
+    api('/api/events', { attempts: 8 }),
   ]);
   currentUser = session.user;
   events = list.events || [];
