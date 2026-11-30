@@ -1,7 +1,11 @@
 # Тайный Санта — Бюро тайных дел
 
+[![CI](https://github.com/webronin-inc/santa-bureau/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webronin-inc/santa-bureau/actions/workflows/ci.yml)
+
 Новогодний спецпроект бюро судебной экспертизы и оценки: сайт с атмосферой нуара,
 ар-деко и новогоднего чуда — и полностью рабочим сервисом тайного Санты.
+
+Репозиторий: [webronin-inc/santa-bureau](https://github.com/webronin-inc/santa-bureau)
 
 ![Превью сайта](preview/hero-desktop.png)
 
