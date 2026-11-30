@@ -2299,12 +2299,25 @@ function init() {
     bootFinished = true;
     finishBoot();
   };
-  if (document.readyState === 'complete') {
-    setTimeout(finish, 520);
-  } else {
-    window.addEventListener('load', () => setTimeout(finish, 520), { once: true });
-  }
-  setTimeout(finish, 2100);
+
+  const minimumShow = new Promise((resolve) => setTimeout(resolve, 620));
+  const fontsReady = new Promise((resolve) => {
+    if (!document.fonts?.ready) {
+      resolve();
+      return;
+    }
+    const timeout = setTimeout(resolve, 3000);
+    document.fonts.ready.then(() => {
+      clearTimeout(timeout);
+      resolve();
+    }, () => {
+      clearTimeout(timeout);
+      resolve();
+    });
+  });
+
+  Promise.all([minimumShow, fontsReady]).then(finish);
+  setTimeout(finish, 3400);
 }
 
 init();
