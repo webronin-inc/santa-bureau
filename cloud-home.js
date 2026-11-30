@@ -108,16 +108,25 @@ function renderEvents() {
     const extra = Math.max(0, event.participantCount - 5);
     return `
       <article class="cloud-event">
+        <span class="cloud-event__spark" aria-hidden="true">✦</span>
+        <span class="cloud-event__ribbon" aria-hidden="true"></span>
+        <span class="cloud-event__snow" aria-hidden="true"></span>
         <div class="cloud-event__top">
           <span class="cloud-badge ${isOpen ? 'cloud-badge--open' : 'cloud-badge--closed'}">${isOpen ? 'Идёт набор' : 'Жеребьёвка проведена'}</span>
           <span class="cloud-event__code">Дело № ${esc(event.code)}</span>
         </div>
         <h3>${esc(event.title)}</h3>
         <p class="cloud-event__message">${esc(event.message || 'Новогоднее дело бюро. Подарок обязателен, разоблачение — нет.')}</p>
-        <div class="cloud-event__meta">
-          <span>${fmtDate(event.date)}</span>
-          <span>${esc(event.budget)}</span>
-          ${event.place ? `<span>${esc(event.place)}</span>` : ''}
+        <div class="cloud-event__facts">
+          <div class="cloud-event__fact">
+            <span>Дата</span>
+            <strong>${fmtDate(event.date)}</strong>
+          </div>
+          <div class="cloud-event__fact">
+            <span>Взнос</span>
+            <strong>${esc(event.budget || 'Без ограничений')}</strong>
+          </div>
+          ${event.place ? `<div class="cloud-event__fact"><span>Место</span><strong>${esc(event.place)}</strong></div>` : ''}
         </div>
         <div class="cloud-event__bottom">
           <div class="cloud-event__people">

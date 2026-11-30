@@ -228,21 +228,53 @@ function bindAuthForm(form, endpoint) {
   });
 }
 
+function envelopeStage(revealed, event) {
+  const recipient = revealed ? event.envelope.recipient : null;
+  return `
+    <div class="envelope-stage ${revealed ? 'is-open' : ''}">
+      <span class="envelope__glow" aria-hidden="true"></span>
+      <span class="envelope__snow" aria-hidden="true"></span>
+      <div class="envelope__back"></div>
+      <div class="envelope__letter">
+        ${revealed ? `
+          <span class="envelope__letter-label">Кому дарить</span>
+          <strong class="envelope__letter-name">${esc(recipient.name)}</strong>
+          <div class="envelope__wishes">
+            <span>Пожелания</span>
+            <p>${esc(recipient.wishlist || 'Пожелания не указаны. Доверьтесь интуиции.')}</p>
+          </div>
+          <span class="envelope__letter-sign">Тайный Санта · 2027</span>
+        ` : `
+          <span class="envelope__letter-label">Секретное послание</span>
+          <strong class="envelope__letter-name">Тайный Санта</strong>
+          <span class="envelope__letter-sign">2027</span>
+        `}
+      </div>
+      <div class="envelope__front"></div>
+      <div class="envelope__flap"></div>
+      <span class="envelope__seal">S<small>2027</small></span>
+      <span class="envelope__spark envelope__spark--one" aria-hidden="true">✦</span>
+      <span class="envelope__spark envelope__spark--two" aria-hidden="true">✦</span>
+    </div>`;
+}
+
 function renderEventCard(event) {
   const open = event.state === 'open';
   const ready = event.envelope?.ready;
-  const revealed = event.envelope?.revealed;
+  const revealed = Boolean(event.envelope?.revealed);
   return `
     <article class="account-event">
+      <span class="account-event__spark" aria-hidden="true">✦</span>
+      <span class="account-event__snow" aria-hidden="true"></span>
       <div class="account-event__head">
         <span class="cloud-badge ${open ? 'cloud-badge--open' : 'cloud-badge--closed'}">${open ? 'Идёт набор' : 'Жеребьёвка проведена'}</span>
         <span class="account-event__code">№ ${esc(event.code)}</span>
       </div>
       <h3>${esc(event.title)}</h3>
-      <div class="account-event__meta">
-        <span>${fmtDate(event.date)}</span>
-        <span>${esc(event.budget)}</span>
-        ${event.place ? `<span>${esc(event.place)}</span>` : ''}
+      <div class="account-event__facts">
+        <div><span>Дата</span><strong>${fmtDate(event.date)}</strong></div>
+        <div><span>Взнос</span><strong>${esc(event.budget || 'Без ограничений')}</strong></div>
+        ${event.place ? `<div><span>Место</span><strong>${esc(event.place)}</strong></div>` : ''}
       </div>
       ${event.message ? `<p class="account-event__message">${esc(event.message)}</p>` : ''}
       ${open ? `
@@ -253,29 +285,35 @@ function renderEventCard(event) {
         <div class="account-event__actions">
           <button class="btn btn--gold btn--small" type="button" data-save-wish="${event.id}">Сохранить пожелания</button>
           <button class="btn btn--ghost btn--small" type="button" data-leave="${event.id}">Выйти из дела</button>
-        </div>` : `
-        <div class="account-envelope ${revealed ? 'is-open' : ''}">
-          <div class="account-envelope__seal">S</div>
+        </div>` : ready ? `
+        <div class="account-envelope ${revealed ? 'is-open' : ''}" data-envelope="${event.id}">
+          ${envelopeStage(revealed, event)}
           <div class="account-envelope__body">
             ${revealed ? `
-              <span class="account-envelope__label">Ваш получатель</span>
-              <strong>${esc(event.envelope.recipient.name)}</strong>
-              <p>${esc(event.envelope.recipient.wishlist || 'Пожелания не указаны. Доверьтесь интуиции.')}</p>
-            ` : ready ? `
+              <span class="account-envelope__label">Конверт вскрыт</span>
+              <strong>Кому дарить: ${esc(event.envelope.recipient.name)}</strong>
+              <p>Пожелания — в письме выше. Храните тайну до вручения.</p>
+            ` : `
               <span class="account-envelope__label">Конверт запечатан</span>
               <strong>Имя получателя внутри</strong>
               <p>Вскрывайте, когда будете готовы узнать, кому дарить подарок.</p>
-              <button class="btn btn--dark btn--small" type="button" data-open-envelope="${event.id}">Вскрыть конверт</button>
-            ` : event.state === 'drawn' ? `
-              <span class="account-envelope__label">Жеребьёвка проведена</span>
-              <strong>Конверт не сформирован</strong>
-              <p>Получатель не назначен. Напишите администратору — он перетасует конверты.</p>
-              <button class="btn btn--ghost btn--small" type="button" data-refresh-cabinet>Проверить снова</button>
-            ` : `
-              <span class="account-envelope__label">Конверт пока пуст</span>
-              <strong>Ждём жеребьёвку</strong>
-              <p>Администратор ещё не провёл жеребьёвку. Кнопка вскрытия появится здесь после неё.</p>
+              <button class="btn btn--gold btn--small" type="button" data-open-envelope="${event.id}">Вскрыть конверт</button>
             `}
+          </div>
+        </div>` : event.state === 'drawn' ? `
+        <div class="account-envelope account-envelope--empty">
+          <div class="account-envelope__body">
+            <span class="account-envelope__label">Жеребьёвка проведена</span>
+            <strong>Конверт не сформирован</strong>
+            <p>Получатель не назначен. Напишите администратору — он перетасует конверты.</p>
+            <button class="btn btn--ghost btn--small" type="button" data-refresh-cabinet>Проверить снова</button>
+          </div>
+        </div>` : `
+        <div class="account-envelope account-envelope--waiting">
+          <div class="account-envelope__body">
+            <span class="account-envelope__label">Конверт пока пуст</span>
+            <strong>Ждём жеребьёвку</strong>
+            <p>Администратор ещё не провёл жеребьёвку. Кнопка вскрытия появится здесь после неё.</p>
           </div>
         </div>`}
     </article>`;
@@ -370,10 +408,15 @@ function renderCabinet(data) {
   root.querySelectorAll('[data-open-envelope]').forEach((button) => {
     button.addEventListener('click', async () => {
       const eventId = button.getAttribute('data-open-envelope');
+      const envelope = button.closest('.account-envelope');
+      envelope?.classList.add('is-opening');
       button.disabled = true;
       button.textContent = 'Вскрываем…';
       try {
-        const result = await api(`/api/me/events/${encodeURIComponent(eventId)}/reveal`, { method: 'POST' });
+        const [result] = await Promise.all([
+          api(`/api/me/events/${encodeURIComponent(eventId)}/reveal`, { method: 'POST' }),
+          sleep(850),
+        ]);
         const event = cabinetData?.events?.find((item) => item.id === eventId);
         if (event) {
           event.envelope = { ready: true, revealed: true, recipient: result.recipient };
@@ -383,6 +426,7 @@ function renderCabinet(data) {
         }
         toast('Конверт вскрыт. Только никому.');
       } catch (error) {
+        envelope?.classList.remove('is-opening');
         toast(error.message);
         button.disabled = false;
         button.textContent = 'Вскрыть конверт';
