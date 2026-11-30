@@ -256,14 +256,14 @@
 }
 
 .cloud-event__message {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
   margin-top: 9px;
   font-size: 10px;
   line-height: 1.6;
   color: var(--muted);
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
 }
 
 .cloud-event__meta {
@@ -1076,7 +1076,9 @@
 }
 
 .account-envelope.is-open .envelope-stage {
-  height: 345px;
+  height: auto;
+  min-height: 345px;
+  padding: 22px 0 100px;
 }
 
 .account-envelope.is-open .envelope__back {
@@ -1098,11 +1100,18 @@
 }
 
 .account-envelope.is-open .envelope__letter {
-  bottom: 56px;
-  height: 264px;
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 86%;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 18px 20px 22px;
+  overflow: visible;
   transform: translateY(0);
   z-index: 6;
-  overflow-y: auto;
   animation: letterOpen 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1158,7 +1167,9 @@
   }
 
   .account-envelope.is-open .envelope-stage {
-    height: 315px;
+    height: auto;
+    min-height: 315px;
+    padding: 16px 0 88px;
   }
 
   .account-envelope.is-open .envelope__back,
@@ -1167,11 +1178,12 @@
   }
 
   .account-envelope.is-open .envelope__letter {
-    left: 5%;
-    right: 5%;
-    bottom: 48px;
-    height: 252px;
-    padding: 12px 14px;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 92%;
+    height: auto;
+    padding: 13px 15px 20px;
   }
 
   .account-envelope.is-open .envelope__letter-name {
