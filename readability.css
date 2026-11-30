@@ -152,6 +152,7 @@
 .cloud-event__message {
   font-size: var(--read-lg) !important;
   line-height: 1.6 !important;
+  color: #d2c9ba !important;
 }
 
 .cloud-event__meta,
@@ -159,11 +160,33 @@
 .admin-event__meta {
   font-size: var(--read-sm) !important;
   line-height: 1.5 !important;
+  color: #b9b0a1 !important;
 }
 
 .cloud-event__people,
 .cloud-event__people span {
   font-size: var(--read-sm) !important;
+  color: #d2c9ba !important;
+}
+
+.cloud-event__code,
+.account-event__code,
+.admin-event__code {
+  color: #a9a091 !important;
+}
+
+.nav__link {
+  font-size: 11px !important;
+}
+
+.admin-entry,
+.my-cases {
+  font-size: 10px !important;
+}
+
+.brand__text span {
+  font-size: 7px !important;
+  line-height: 1.35 !important;
 }
 
 .cloud-event .btn,
