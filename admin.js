@@ -160,7 +160,15 @@ function renderEvents() {
         <details class="admin-event__details">
           <summary>Участники и пары</summary>
           <div class="admin-event__people">
-            ${event.participants.map((p) => `<div><strong>${esc(p.name)}</strong><span>${esc(p.wishlist || 'Без пожеланий')}</span><em>${p.recipient ? `→ ${esc(p.recipient)}` : 'конверт не назначен'}</em></div>`).join('')}
+            ${event.participants.map((p) => `<div>
+              <strong>${esc(p.name)}</strong>
+              <span>${esc(p.wishlist || 'Без пожеланий')}</span>
+              <em>${p.recipient ? `→ ${esc(p.recipient)}` : 'конверт не назначен'}</em>
+              <button class="admin-event__remove" type="button"
+                data-remove-participant="${p.userId}"
+                data-event-id="${event.id}"
+                data-participant-name="${esc(p.name)}">Удалить из события</button>
+            </div>`).join('')}
           </div>
         </details>` : '<p class="admin-event__empty">Пока никто не присоединился.</p>'}
       <div class="admin-event__actions">
@@ -226,6 +234,25 @@ async function deleteEvent(id) {
   }
 }
 
+async function removeParticipant(eventId, userId, name) {
+  const event = overview?.events?.find((item) => item.id === eventId);
+  const message = event?.state === 'drawn'
+    ? `Удалить ${name} из события? Жеребьёвка будет сброшена, конверты нужно будет разыграть заново.`
+    : `Удалить ${name} из события? Пожелания участника будут удалены.`;
+  if (!window.confirm(message)) return;
+  try {
+    const result = await api(`/api/admin/events/${encodeURIComponent(eventId)}/participants/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
+    });
+    await loadOverview();
+    toast(result.resetDraw
+      ? `${name} удалён. Жеребьёвка сброшена — проведите её заново.`
+      : `${name} удалён из события.`);
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   clearError(loginForm);
@@ -286,6 +313,14 @@ createEventForm.addEventListener('submit', async (event) => {
 });
 
 eventsRoot.addEventListener('click', (event) => {
+  const removeParticipantButton = event.target.closest('[data-remove-participant]');
+  if (removeParticipantButton) {
+    return removeParticipant(
+      removeParticipantButton.getAttribute('data-event-id'),
+      removeParticipantButton.getAttribute('data-remove-participant'),
+      removeParticipantButton.getAttribute('data-participant-name'),
+    );
+  }
   const draw = event.target.closest('[data-draw]');
   if (draw) return drawEvent(draw.getAttribute('data-draw'), false);
   const redraw = event.target.closest('[data-redraw]');

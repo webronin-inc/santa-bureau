@@ -1362,6 +1362,28 @@
   color: var(--gold-3);
 }
 
+.admin-event__remove {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 2px;
+  padding: 5px 9px;
+  border: 1px solid rgba(180, 67, 80, 0.45);
+  border-radius: 999px;
+  background: rgba(141, 35, 52, 0.12);
+  color: #e7a9ad;
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.admin-event__remove:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--cream);
+}
+
 .admin-event__actions {
   display: flex;
   flex-wrap: wrap;

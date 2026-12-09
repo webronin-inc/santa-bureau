@@ -92,6 +92,23 @@ try {
   }
   console.log('✓ присоединение к событию');
 
+  const beforeRemoval = await call('/api/admin/overview', { as: 'admin' });
+  const removable = beforeRemoval.data.events[0].participants.find((p) => p.name === 'Иванов Пётр');
+  const removed = await call(`/api/admin/events/${eventId}/participants/${removable.userId}`, { method: 'DELETE', as: 'admin' });
+  assert.equal(removed.response.status, 200);
+  assert.equal(removed.data.participantCount, 4);
+  const rejoinResponse = await handler(new Request(`http://localhost/api/events/${eventId}/join`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'santa-bureau',
+      Cookie: cookies[3],
+    },
+    body: JSON.stringify({ wishlist: 'Пожелание после возврата' }),
+  }));
+  assert.equal(rejoinResponse.status, 201);
+  console.log('✓ удаление участника админом и повторное вступление');
+
   const publicList = await call('/api/events');
   assert.equal(publicList.data.events[0].participantCount, 5);
   assert.equal(publicList.data.events[0].state, 'open');

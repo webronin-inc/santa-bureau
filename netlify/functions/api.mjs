@@ -590,6 +590,7 @@ async function handle(req) {
       .map((event) => ({
         ...publicEvent(event),
         participants: event.participants.map((p) => ({
+          userId: p.userId,
           name: p.name,
           wishlist: p.wishlist,
           recipient: event.participants.find((r) => r.userId === p.recipientUserId)?.name || null,
@@ -639,6 +640,28 @@ async function handle(req) {
     drawEvent(event);
     await saveDb(db);
     return json({ event: publicEvent(event) });
+  }
+
+  const removeParticipantMatch = route.match(/^\/admin\/events\/([0-9a-f-]{36})\/participants\/([0-9a-f-]{36})$/);
+  if (removeParticipantMatch && method === 'DELETE') {
+    requireAdmin(req);
+    const event = db.events[removeParticipantMatch[1]];
+    if (!event) throw new ApiError(404, 'Событие не найдено.');
+    const participant = event.participants.find((p) => p.userId === removeParticipantMatch[2]);
+    if (!participant) throw new ApiError(404, 'Участник не найден в этом событии.');
+    const resetDraw = event.state === 'drawn';
+    if (resetDraw) {
+      event.state = 'open';
+      event.drawnAt = null;
+      event.drawMode = null;
+      event.participants.forEach((p) => {
+        p.recipientUserId = null;
+        p.revealedAt = null;
+      });
+    }
+    event.participants = event.participants.filter((p) => p.userId !== participant.userId);
+    await saveDb(db);
+    return json({ ok: true, resetDraw, participantCount: event.participants.length, name: participant.name });
   }
 
   const reopenMatch = route.match(/^\/admin\/events\/([0-9a-f-]{36})\/reopen$/);
