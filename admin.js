@@ -234,22 +234,27 @@ async function deleteEvent(id) {
   }
 }
 
-async function removeParticipant(eventId, userId, name) {
+async function removeParticipant(eventId, userId, name, button) {
   const event = overview?.events?.find((item) => item.id === eventId);
   const message = event?.state === 'drawn'
     ? `Удалить ${name} из события? Жеребьёвка будет сброшена, конверты нужно будет разыграть заново.`
     : `Удалить ${name} из события? Пожелания участника будут удалены.`;
   if (!window.confirm(message)) return;
+  const previousText = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Удаляем…';
   try {
     const result = await api(`/api/admin/events/${encodeURIComponent(eventId)}/participants/${encodeURIComponent(userId)}`, {
       method: 'DELETE',
     });
-    await loadOverview();
     toast(result.resetDraw
       ? `${name} удалён. Жеребьёвка сброшена — проведите её заново.`
       : `${name} удалён из события.`);
+    await loadOverview();
   } catch (error) {
     toast(error.message);
+    button.disabled = false;
+    button.textContent = previousText;
   }
 }
 
@@ -319,6 +324,7 @@ eventsRoot.addEventListener('click', (event) => {
       removeParticipantButton.getAttribute('data-event-id'),
       removeParticipantButton.getAttribute('data-remove-participant'),
       removeParticipantButton.getAttribute('data-participant-name'),
+      removeParticipantButton,
     );
   }
   const draw = event.target.closest('[data-draw]');
