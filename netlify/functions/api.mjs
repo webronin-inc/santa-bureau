@@ -323,22 +323,63 @@ function assignCycle(event, participants) {
   });
 }
 
-function drawEvent(event) {
+function prepareFixedPairs(event, rawPairs) {
+  if (rawPairs === undefined || rawPairs === null) return [];
+  if (!Array.isArray(rawPairs)) throw new ApiError(422, 'Некорректный список фиксированных пар.');
+  const byId = new Map(event.participants.map((p) => [p.userId, p]));
+  const used = new Set();
+  const pairs = [];
+  for (const raw of rawPairs) {
+    if (!Array.isArray(raw) || raw.length !== 2) {
+      throw new ApiError(422, 'Фиксированная пара должна состоять из двух участников.');
+    }
+    const [firstId, secondId] = raw.map(String);
+    if (firstId === secondId) throw new ApiError(422, 'Нельзя скрепить участника с самим собой.');
+    const first = byId.get(firstId);
+    const second = byId.get(secondId);
+    if (!first || !second) throw new ApiError(422, 'Один из участников фиксированной пары не найден.');
+    if (used.has(firstId) || used.has(secondId)) {
+      throw new ApiError(422, 'Участник не может быть в нескольких фиксированных парах.');
+    }
+    used.add(firstId);
+    used.add(secondId);
+    pairs.push([first, second]);
+  }
+  return pairs;
+}
+
+function drawEvent(event, rawFixedPairs) {
   if (event.participants.length < 3) throw new ApiError(422, 'Для жеребьёвки нужно минимум три участника.');
   const special = getSpecial(event);
   if (special.duplicates.length) throw new ApiError(422, 'В деле есть дубли спецгруппы. Нужно по одному человеку каждого имени.');
+  const fixedPairs = prepareFixedPairs(event, rawFixedPairs);
+  const fixedIds = new Set(fixedPairs.flatMap(([first, second]) => [first.userId, second.userId]));
+
+  if (special.active && special.present.some((p) => fixedIds.has(p.userId))) {
+    throw new ApiError(422, 'Нельзя скрепить участника из спецгруппы: для трёх имён действует отдельное правило.');
+  }
+
+  for (const [first, second] of fixedPairs) {
+    first.recipientUserId = second.userId;
+    second.recipientUserId = first.userId;
+  }
+
   if (special.active) {
     const specialIds = new Set(special.present.map((p) => p.userId));
-    const others = event.participants.filter((p) => !specialIds.has(p.userId));
+    const others = event.participants.filter((p) => !specialIds.has(p.userId) && !fixedIds.has(p.userId));
     if (others.length === 1) {
-      throw new ApiError(422, 'Спецправило оставляет одного участника вне круга. Добавьте ещё одного человека.');
+      throw new ApiError(422, 'Фиксированная пара оставляет одного участника вне круга. Добавьте ещё одного человека.');
     }
     assignCycle(event, special.present);
     if (others.length >= 2) assignCycle(event, others);
-    event.drawMode = 'special';
+    event.drawMode = fixedPairs.length ? 'special-fixed' : 'special';
   } else {
-    assignCycle(event, event.participants);
-    event.drawMode = 'regular';
+    const remaining = event.participants.filter((p) => !fixedIds.has(p.userId));
+    if (remaining.length === 1) {
+      throw new ApiError(422, 'Фиксированная пара оставляет одного участника без пары. Добавьте ещё одного человека.');
+    }
+    if (remaining.length >= 2) assignCycle(event, remaining);
+    event.drawMode = fixedPairs.length ? 'fixed' : 'regular';
   }
   event.state = 'drawn';
   event.drawnAt = new Date().toISOString();
@@ -637,7 +678,8 @@ async function handle(req) {
     requireAdmin(req);
     const event = db.events[drawMatch[1]];
     if (!event) throw new ApiError(404, 'Событие не найдено.');
-    drawEvent(event);
+    const body = await readBody(req);
+    drawEvent(event, body.fixedPairs);
     await saveDb(db);
     return json({ event: publicEvent(event) });
   }

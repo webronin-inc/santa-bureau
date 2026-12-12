@@ -159,6 +159,32 @@
     </div>
   </dialog>
 
+  <dialog class="cloud-dialog" id="pairDialog">
+    <div class="cloud-dialog__panel">
+      <button class="cloud-dialog__close" type="button" data-close-pair aria-label="Закрыть">×</button>
+      <span class="cloud-dialog__eyebrow">Жеребьёвка с условием</span>
+      <h2>Скрепить пару</h2>
+      <p>Выберите двух участников. Они гарантированно подарят друг другу, остальные будут разыграны случайно с учётом спецправила.</p>
+      <form class="cloud-form" id="pairForm">
+        <div class="field-row">
+          <div class="field field--dark">
+            <label for="pairFirst">Первый участник</label>
+            <select id="pairFirst" name="first" required></select>
+          </div>
+          <div class="field field--dark">
+            <label for="pairSecond">Второй участник</label>
+            <select id="pairSecond" name="second" required></select>
+          </div>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="cloud-dialog__actions">
+          <button class="btn btn--gold" type="submit">Провести жеребьёвку с парой</button>
+          <button class="btn btn--ghost" type="button" data-close-pair>Отмена</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog class="cloud-dialog" id="passwordDialog">
     <div class="cloud-dialog__panel">
       <button class="cloud-dialog__close" type="button" data-close-password aria-label="Закрыть">×</button>

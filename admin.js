@@ -8,6 +8,10 @@ const refreshBtn = document.getElementById('refreshBtn');
 const createEventBtn = document.getElementById('createEventBtn');
 const eventDialog = document.getElementById('eventDialog');
 const createEventForm = document.getElementById('createEventForm');
+const pairDialog = document.getElementById('pairDialog');
+const pairForm = document.getElementById('pairForm');
+const pairFirst = document.getElementById('pairFirst');
+const pairSecond = document.getElementById('pairSecond');
 const passwordDialog = document.getElementById('passwordDialog');
 const resetPasswordForm = document.getElementById('resetPasswordForm');
 const eventsRoot = document.getElementById('adminEvents');
@@ -16,6 +20,7 @@ const toastEl = document.getElementById('adminToast');
 
 let overview = null;
 let passwordUser = null;
+let pairEventId = null;
 let toastTimer = null;
 
 const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -173,7 +178,8 @@ function renderEvents() {
         </details>` : '<p class="admin-event__empty">Пока никто не присоединился.</p>'}
       <div class="admin-event__actions">
         ${event.state === 'open'
-          ? `<button class="btn btn--gold btn--small" type="button" data-draw="${event.id}">Провести жеребьёвку</button>`
+          ? `<button class="btn btn--gold btn--small" type="button" data-draw="${event.id}">Провести жеребьёвку</button>
+             <button class="btn btn--ghost btn--small" type="button" data-draw-pair="${event.id}">Скрепить пару</button>`
           : `<button class="btn btn--ghost btn--small" type="button" data-redraw="${event.id}">Перетасовать</button>
              <button class="btn btn--ghost btn--small" type="button" data-reopen="${event.id}">Сбросить</button>`}
         <button class="btn btn--red btn--small" type="button" data-delete="${event.id}">Удалить</button>
@@ -232,6 +238,29 @@ async function deleteEvent(id) {
   } catch (error) {
     toast(error.message);
   }
+}
+
+function openPairDialog(eventId) {
+  const event = overview?.events?.find((item) => item.id === eventId);
+  if (!event) return;
+  if (event.state !== 'open') {
+    toast('Сначала сбросьте жеребьёвку.');
+    return;
+  }
+  if (event.participants.length < 2) {
+    toast('Для фиксированной пары нужно минимум два участника.');
+    return;
+  }
+  pairEventId = eventId;
+  const options = event.participants
+    .map((participant) => `<option value="${esc(participant.userId)}">${esc(participant.name)}</option>`)
+    .join('');
+  pairFirst.innerHTML = options;
+  pairSecond.innerHTML = options;
+  pairSecond.selectedIndex = 1;
+  clearError(pairForm);
+  pairForm.querySelector('button[type="submit"]').disabled = false;
+  pairDialog.showModal();
 }
 
 async function removeParticipant(eventId, userId, name, button) {
@@ -318,6 +347,8 @@ createEventForm.addEventListener('submit', async (event) => {
 });
 
 eventsRoot.addEventListener('click', (event) => {
+  const pair = event.target.closest('[data-draw-pair]');
+  if (pair) return openPairDialog(pair.getAttribute('data-draw-pair'));
   const removeParticipantButton = event.target.closest('[data-remove-participant]');
   if (removeParticipantButton) {
     return removeParticipant(
@@ -368,13 +399,40 @@ resetPasswordForm.addEventListener('submit', async (event) => {
   }
 });
 
+pairForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearError(pairForm);
+  if (!pairEventId) return;
+  if (pairFirst.value === pairSecond.value) {
+    formError(pairForm, 'Выберите двух разных участников.');
+    return;
+  }
+  const button = pairForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    await api(`/api/admin/events/${encodeURIComponent(pairEventId)}/draw`, {
+      method: 'POST',
+      body: { fixedPairs: [[pairFirst.value, pairSecond.value]] },
+    });
+    pairDialog.close();
+    await loadOverview();
+    toast('Пара скреплена. Остальные участники разыграны.');
+  } catch (error) {
+    formError(pairForm, error.message);
+    button.disabled = false;
+  }
+});
+
 document.querySelectorAll('[data-close-dialog]').forEach((button) => {
   button.addEventListener('click', () => eventDialog.close());
+});
+document.querySelectorAll('[data-close-pair]').forEach((button) => {
+  button.addEventListener('click', () => pairDialog.close());
 });
 document.querySelectorAll('[data-close-password]').forEach((button) => {
   button.addEventListener('click', () => passwordDialog.close());
 });
-[eventDialog, passwordDialog].forEach((dialog) => {
+[eventDialog, pairDialog, passwordDialog].forEach((dialog) => {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });

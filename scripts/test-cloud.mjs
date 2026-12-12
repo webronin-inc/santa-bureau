@@ -114,7 +114,17 @@ try {
   assert.equal(publicList.data.events[0].state, 'open');
   console.log('✓ событие видно в публичном списке');
 
-  const drawn = await call(`/api/admin/events/${eventId}/draw`, { method: 'POST', as: 'admin' });
+  const pairOverview = await call('/api/admin/overview', { as: 'admin' });
+  const pairParticipants = pairOverview.data.events[0].participants;
+  const fixedFirst = pairParticipants.find((p) => p.name === 'Иванов Пётр');
+  const fixedSecond = pairParticipants.find((p) => p.name === 'Сидорова Анна');
+  assert.ok(fixedFirst?.userId && fixedSecond?.userId);
+
+  const drawn = await call(`/api/admin/events/${eventId}/draw`, {
+    method: 'POST',
+    as: 'admin',
+    body: { fixedPairs: [[fixedFirst.userId, fixedSecond.userId]] },
+  });
   assert.equal(drawn.response.status, 200, JSON.stringify(drawn.data));
 
   const me = await call('/api/me');
@@ -130,7 +140,11 @@ try {
   assert.equal(overview.data.stats.drawn, 1);
   const participant = overview.data.events[0].participants.find((p) => p.name === 'Шмалий Яна');
   assert.ok(['Есоян', 'Кияшкина'].some((surname) => participant.recipient.includes(surname)));
-  console.log('✓ спецправило и админ-обзор');
+  const fixedFirstAfter = overview.data.events[0].participants.find((p) => p.userId === fixedFirst.userId);
+  const fixedSecondAfter = overview.data.events[0].participants.find((p) => p.userId === fixedSecond.userId);
+  assert.equal(fixedFirstAfter.recipient, 'Сидорова Анна');
+  assert.equal(fixedSecondAfter.recipient, 'Иванов Пётр');
+  console.log('✓ спецправило и фиксированная пара');
 
   console.log('\nAll cloud tests passed.');
 } catch (error) {
