@@ -219,7 +219,7 @@ async function drawEvent(id, redraw = false) {
 }
 
 async function reopenEvent(id) {
-  if (!window.confirm('Сбросить жеребьёвку и вернуть событие в набор?')) return;
+  if (!window.confirm('Сбросить жеребьёвку? Назначения и вскрытые конверты сбросятся. Участники и все пожелания сохранятся.')) return;
   try {
     await api(`/api/admin/events/${encodeURIComponent(id)}/reopen`, { method: 'POST' });
     await loadOverview();
@@ -266,8 +266,8 @@ function openPairDialog(eventId) {
 async function removeParticipant(eventId, userId, name, button) {
   const event = overview?.events?.find((item) => item.id === eventId);
   const message = event?.state === 'drawn'
-    ? `Удалить ${name} из события? Жеребьёвка будет сброшена, конверты нужно будет разыграть заново.`
-    : `Удалить ${name} из события? Пожелания участника будут удалены.`;
+    ? `Удалить ${name} из события? Жеребьёвка будет сброшена, конверты нужно будет разыграть заново. Пожелания остальных участников сохранятся.`
+    : `Удалить ${name} из события? Пожелания этого участника будут удалены.`;
   if (!window.confirm(message)) return;
   const previousText = button.textContent;
   button.disabled = true;
